@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, ExternalLink, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
 import { ArchitectureDemo } from '../components/ArchitectureDemo';
 import { EngineeringMap } from '../components/EngineeringMap';
 import { GeometricSignal } from '../components/GeometricSignal';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { IntentSequence } from '../components/IntentSequence';
 import { achievements, articles, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
 
 const navItems = [
@@ -15,6 +17,7 @@ const navItems = [
   { label: 'About', href: '#about' },
   { label: 'Contact', href: '#contact' },
 ];
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function PortfolioPage() {
   const root = useRef<HTMLDivElement>(null);
@@ -25,6 +28,7 @@ export function PortfolioPage() {
   const [activeSection, setActiveSection] = useState('');
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
+  const [compactNav, setCompactNav] = useState(false);
 
   useEffect(() => {
     const sections = navItems
@@ -45,8 +49,7 @@ export function PortfolioPage() {
 
   useEffect(() => {
     if (!menuOpen) return;
-    const firstLink = navigationRef.current?.querySelector<HTMLAnchorElement>('a');
-    firstLink?.focus();
+    const focusFrame = requestAnimationFrame(() => navigationRef.current?.querySelector<HTMLAnchorElement>('a')?.focus());
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuOpen(false);
@@ -54,7 +57,7 @@ export function PortfolioPage() {
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => { cancelAnimationFrame(focusFrame); document.removeEventListener('keydown', handleKeyDown); };
   }, [menuOpen]);
 
   useEffect(() => {
@@ -75,21 +78,37 @@ export function PortfolioPage() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo('.reveal', { y: 22 }, { y: 0, duration: 0.72, stagger: 0.06, ease: 'power3.out', clearProps: 'transform' });
-      gsap.utils.toArray<HTMLElement>('[data-scroll-reveal]').forEach((element) => {
-        gsap.fromTo(element, { y: 24 }, {
-          y: 0,
-          duration: 0.7,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: element, start: 'top 86%', once: true },
-        });
-      });
+      gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.25 } });
+      gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
+      const hero = root.current?.querySelector<HTMLElement>('.hero');
+      if (hero) {
+        const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.45 } });
+        scene.to('.hero-title', { yPercent: -18 }, 0)
+          .to('.signal-stage', { yPercent: -13, scale: 0.87, rotate: -7 }, 0)
+          .to('.hero-footnote', { yPercent: -25, opacity: 0.3 }, 0.2);
+      }
       gsap.utils.toArray<HTMLElement>('[data-project-feature]').forEach((feature, index) => {
         const visual = feature.querySelector<HTMLElement>('.project-visual');
         const copy = feature.querySelector<HTMLElement>('.project-copy');
-        if (visual) gsap.fromTo(visual, { x: index % 2 ? 12 : -12 }, { x: 0, duration: 0.75, ease: 'power3.out', scrollTrigger: { trigger: feature, start: 'top 86%', once: true } });
-        if (copy) gsap.fromTo(copy, { x: index % 2 ? -12 : 12 }, { x: 0, duration: 0.68, delay: 0.08, ease: 'power3.out', scrollTrigger: { trigger: feature, start: 'top 86%', once: true } });
+        const art = feature.querySelector<SVGElement>('.project-visual-art svg');
+        const scene = gsap.timeline({ scrollTrigger: { trigger: feature, start: 'top 92%', end: 'bottom 18%', scrub: 0.55 } });
+        if (visual) scene.fromTo(visual, { yPercent: 7, scale: 0.92, clipPath: 'inset(8% 2% 8% 2%)' }, { yPercent: -5, scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none' }, 0);
+        if (art) scene.fromTo(art, { yPercent: 9, rotate: index % 2 ? 5 : -5 }, { yPercent: -5, rotate: 0, ease: 'none' }, 0);
+        if (copy) scene.fromTo(copy, { yPercent: 5, opacity: 0.68 }, { yPercent: 0, opacity: 1, ease: 'none' }, 0.1);
       });
+      const timeline = root.current?.querySelector<HTMLElement>('.education-timeline');
+      if (timeline) gsap.fromTo(timeline, { '--timeline-progress': '0%' }, { '--timeline-progress': '100%', ease: 'none', scrollTrigger: { trigger: timeline, start: 'top 76%', end: 'bottom 50%', scrub: 0.3 } });
+      gsap.utils.toArray<HTMLElement>('.achievement-row').forEach((row) => {
+        gsap.fromTo(row, { xPercent: 5, opacity: 0.55 }, { xPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 48%', scrub: 0.4 } });
+      });
+      const divider = root.current?.querySelector<HTMLElement>('.liquid-divider svg');
+      if (divider) gsap.fromTo(divider, { scaleY: 0.45, transformOrigin: 'bottom center' }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: divider, start: 'top bottom', end: 'bottom 55%', scrub: true } });
+      const contact = root.current?.querySelector<HTMLElement>('.contact-inner');
+      if (contact) gsap.fromTo(contact, { yPercent: 9, opacity: 0.65 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 95%', end: 'top 40%', scrub: 0.4 } });
+    });
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 681px)', () => {
+      const header = root.current?.querySelector<HTMLElement>('.site-header');
+      if (header) ScrollTrigger.create({ trigger: '.hero', start: 'top -100px', end: 'max', onToggle: (self) => setCompactNav(self.isActive) });
     });
     return () => mm.revert();
   }, { scope: root });
@@ -110,9 +129,10 @@ export function PortfolioPage() {
   return (
     <div className="site-shell" ref={root}>
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header">
+      <header className={compactNav ? 'site-header is-compact' : 'site-header'}>
         <a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home">Pruthviraj <span>Gavhane</span></a>
         <nav ref={navigationRef} id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
+          <span className="nav-active-rail" aria-hidden="true" />
           {navItems.map((item) => <a key={item.href} href={item.href} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
         </nav>
         <div className="header-actions">
@@ -124,6 +144,7 @@ export function PortfolioPage() {
           </button>
         </div>
       </header>
+      <div className="reading-progress" aria-hidden="true"><span /></div>
 
       <main id="main">
         <section className="hero" id="top" aria-labelledby="hero-title">
@@ -131,6 +152,7 @@ export function PortfolioPage() {
             <p className="hero-role reveal">{profile.role}</p>
             <h1 id="hero-title" className="hero-name reveal">{profile.name}</h1>
             <p className="hero-title reveal" aria-hidden="true"><span>Engineering</span><em>with intent.</em></p>
+            <p className="hero-typewriter" aria-label="Ideas become systems."><span aria-hidden="true">Ideas become systems.</span></p>
             <p className="hero-intro reveal">{profile.statement}</p>
             <div className="hero-actions reveal">
               <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>Explore my work <ArrowDownRight size={17} /></a>
@@ -146,6 +168,7 @@ export function PortfolioPage() {
           <div className="hero-footnote reveal"><span>Based in Pune, India</span><span>Building useful systems, one considered decision at a time.</span></div>
         </section>
 
+        <IntentSequence />
         <section className="section work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading" data-scroll-reveal>
             <div><p className="section-label">Selected engineering work</p><h2 id="work-title">Systems built to be useful.</h2></div>
