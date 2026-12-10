@@ -39,3 +39,38 @@ Keep the app static and configure `VITE_BASE_PATH` for root-site or repository-s
 ## Workflow
 
 Run type validation, production build, dependency audit, and responsive browser smoke tests before claiming completion. Select the simplest implementation that achieves the intended quality. Do not redesign the final portfolio during environment setup.
+
+<!-- context7 -->
+Use Context7 MCP to fetch current documentation whenever the user asks about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones like React, Next.js, Prisma, Express, Tailwind, Django, or Spring Boot. This includes API syntax, configuration, version migration, porting code between libraries, platforms, or SQL dialects, library-specific debugging, setup instructions, and CLI tool usage. Use even when you think you know the answer — your training data may not reflect recent changes. Prefer this over web search for library docs.
+
+Do not use for: refactoring, debugging, or reviewing code that does not depend on a library or platform API, or general programming concepts.
+
+## Steps
+
+1. Always start with `resolve-library-id` using the library name and what to look up in the library's documentation, unless the user provides an exact library ID in `/org/project` format
+2. Pick the best match (ID format: `/org/project`) by: exact name match, description relevance, code snippet count, source reputation (High/Medium preferred), and benchmark score (higher is better). If results don't look right, try alternate names or queries (e.g., "next.js" not "nextjs", or rephrase the question). Use version-specific IDs when the user mentions a version
+3. `query-docs` with the selected library ID and what to look up in the library's documentation (not single words), scoped to a single concept. If the question spans multiple distinct concepts (e.g. routing and auth and caching), make a separate `query-docs` call per concept with the same library ID, unless the question is about how the concepts interact — combined queries dilute ranking and return shallow results for each topic
+4. Answer using the fetched docs
+<!-- context7 -->
+
+## Theme and signature motion
+
+- Maintain the Ivory and Midnight semantic token systems; never implement dark mode with CSS inversion or scattered one-off overrides.
+- The theme controller must preserve scroll position, focus, open details, filters and interactive demo state.
+- Prefer the native View Transition API for the Liquid Ink transition, with a tested non-View-Transition fallback and an immediate reduced-motion path.
+- The Liquid Ink transition must remain a restrained, curved boundary from the actual theme control; do not replace it with a generic full-page fade or an unbounded fluid simulation.
+- Theme persistence must use the approved localStorage key and respect system preference only when no user choice exists.
+- Test both themes at every required viewport and inspect at least one meaningful intermediate transition frame before claiming visual success.
+- Keep the theme control keyboard accessible, touch-friendly and understandable without motion.
+- Keep closed mobile navigation inert and outside the accessibility tree; restore focus to the menu control on Escape.
+- Gate every interactive GSAP demo with `prefers-reduced-motion`; reduced motion must leave the selected content fully visible.
+- Give mobile controls approximately 44px touch height and use safe-area insets for sticky or edge-adjacent surfaces.
+
+## Information architecture and UX
+
+- Keep the primary navigation to visitor goals: Work, Toolkit, Writing, About and Contact; keep Recognition and Lab discoverable in the reading flow without competing with the primary path.
+- The hero must identify Pruthviraj Gavhane as an AI & Software Engineer before the editorial thesis becomes decorative emphasis.
+- Flagship project previews need a plain-language summary and a factual evidence cue before progressive case-study detail.
+- Keep technical depth available through case studies and architecture illustrations, but never make recruiters parse implementation jargon to understand the product.
+- Preserve visible active navigation state, keyboard-operable tab patterns, Escape handling for mobile navigation and live feedback for Lab filtering.
+- Treat 320px–430px as authored mobile compositions: no clipped headings, no transform-only content outside the rail and no pointer-only affordances.

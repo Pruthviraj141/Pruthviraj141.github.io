@@ -1,0 +1,70 @@
+import { useRef, useState } from 'react';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import type { Project } from '../content/portfolio';
+
+type LabProject = { name: string; repo: string };
+type Props = { toolkit: { id: string; label: string; description: string; technologies: string[]; projects: string[] }[]; projects: Project[]; labProjects: LabProject[] };
+
+export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
+  const [selected, setSelected] = useState(toolkit[0].id);
+  const root = useRef<HTMLDivElement>(null);
+  const layer = toolkit.find((item) => item.id === selected) ?? toolkit[0];
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo('.toolkit-detail', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' });
+    });
+    return () => mm.revert();
+  }, { scope: root, dependencies: [selected], revertOnUpdate: true });
+
+  return (
+    <div className="toolkit-map" ref={root}>
+      <div className="toolkit-layers" role="tablist" aria-label="Engineering toolkit layers">
+        {toolkit.map((item, index) => (
+          <button
+            id={`toolkit-tab-${item.id}`}
+            type="button"
+            role="tab"
+            aria-selected={item.id === selected}
+            aria-controls="toolkit-panel"
+            tabIndex={item.id === selected ? 0 : -1}
+            className={item.id === selected ? 'toolkit-layer is-active' : 'toolkit-layer'}
+            key={item.id}
+            onClick={() => setSelected(item.id)}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowDown' && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp') return;
+              event.preventDefault();
+              const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
+              const next = toolkit[(index + direction + toolkit.length) % toolkit.length];
+              setSelected(next.id);
+              requestAnimationFrame(() => document.getElementById(`toolkit-tab-${next.id}`)?.focus());
+            }}
+          >
+            <span className="toolkit-layer-index">{String(index + 1).padStart(2, '0')}</span>
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </div>
+      <div id="toolkit-panel" className="toolkit-detail" role="tabpanel" tabIndex={0} aria-labelledby={`toolkit-tab-${layer.id}`} aria-live="polite">
+        <p className="mono-label">Selected layer</p>
+        <h3>{layer.label}</h3>
+        <p className="toolkit-description">{layer.description}</p>
+        <div className="toolkit-tech-list">
+          {layer.technologies.map((technology) => <span key={technology}>{technology}</span>)}
+        </div>
+        <div className="toolkit-projects">
+          <p className="mono-label">Seen in these projects</p>
+          <div className="toolkit-project-links">
+            {layer.projects.map((name) => {
+              const project = projects.find((item) => item.name === name || item.id === name.toLowerCase());
+              const labProject = labProjects.find((item) => item.name === name);
+              return <a href={project?.repo ?? labProject?.repo ?? '#lab'} target={project || labProject ? '_blank' : undefined} rel={project || labProject ? 'noreferrer' : undefined} key={name}>{name}</a>;
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Pruthviraj Gavhane — AI &amp; Software Engineer</title>
+  <desc id="desc">Engineering with intent. A portfolio of intelligent systems and useful digital products.</desc>
+  <rect width="1200" height="630" fill="#F7F5EF"/>
+  <path d="M0 564C170 520 292 596 445 553s260-19 390 9 247 4 365-42v110H0Z" fill="#233B53"/>
+  <g fill="none" stroke="#202320" stroke-width="2" opacity=".55">
+    <circle cx="944" cy="238" r="150" stroke-dasharray="3 13"/>
+    <circle cx="944" cy="238" r="94"/>
+    <path d="M794 238h300M944 88v300M838 132l212 212M1050 132 838 344"/>
+  </g>
+  <circle cx="944" cy="238" r="32" fill="#233B53"/>
+  <path d="M932 238h24M944 226v24" stroke="#F7F5EF" stroke-width="2"/>
+  <text x="72" y="120" fill="#793E42" font-family="monospace" font-size="18" letter-spacing="4">AI &amp; SOFTWARE ENGINEER</text>
+  <text x="72" y="242" fill="#202320" font-family="Georgia, serif" font-size="76" letter-spacing="-3">Pruthviraj Gavhane</text>
+  <text x="72" y="332" fill="#793E42" font-family="Georgia, serif" font-size="78" font-style="italic" letter-spacing="-3">Engineering with intent.</text>
+  <text x="72" y="470" fill="#5F625D" font-family="Arial, sans-serif" font-size="22">Intelligent systems · useful digital products · thoughtful engineering</text>
+  <text x="72" y="594" fill="#F7F5EF" font-family="monospace" font-size="14" letter-spacing="3">PRUTHVIRAJ141.GITHUB.IO</text>
+</svg>
