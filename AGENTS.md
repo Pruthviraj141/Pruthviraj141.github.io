@@ -24,7 +24,7 @@ This repository is a static, GitHub Pages-compatible React application. Keep por
 
 ## Approved dependencies and sources
 
-Approved foundation: React, TypeScript, Vite, Tailwind CSS, GSAP, `@gsap/react`, ScrollTrigger, Lucide React, and optional Lenis. Do not add Next.js, backend/database/server infrastructure, Three.js, React Three Fiber, Motion, shader libraries, or another animation engine without a documented future requirement.
+Approved foundation: React, TypeScript, Vite, Tailwind CSS, GSAP, `@gsap/react`, ScrollTrigger, Lucide React, optional Lenis, and a focused lazy-loaded Three.js developer workspace. Cap pixel ratio and render on demand. Do not add backend infrastructure or additional animation engines without a demonstrated requirement.
 
 Use official documentation, public registries, and verified repositories. Preserve source licenses and attribution. Install individual components only when needed. Do not store secrets in the repository.
 

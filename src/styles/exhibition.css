@@ -39,6 +39,20 @@ html[data-theme=dark] .sheet-fill {fill:#343734}html[data-theme=dark] .sheet-edg
 html[data-theme=dark] .technology-control img,.technology-control[aria-pressed=true] img {filter:brightness(0) invert(1)}
 .technology-note {font-size:.85rem;color:var(--ink-muted);max-width:28em}
 .site-nav {position:relative}.site-nav a{position:relative;min-height:44px;display:flex;align-items:center}
+.site-shell .site-header {border:0;border-bottom:1px solid var(--line);background:var(--page-bg);box-shadow:none}
+.exhibit-name {font-size:clamp(4rem,6.5vw,7rem);letter-spacing:-.05em}
+.developer-studio {height:clamp(340px,42vw,600px);position:relative;min-width:0}
+.developer-studio canvas {position:absolute;inset:0;width:100%;height:100%}
+.studio-poster {position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.developer-studio[data-ready=true] .studio-poster {visibility:hidden}
+.product-identity > span {font:italic 400 clamp(3rem,6vw,6.5rem)/1 var(--serif);letter-spacing:-.05em}
+.product-identity img {width:100%;height:auto;display:block}
+.engineering-details summary {cursor:pointer;min-height:48px;padding:1rem 0;font-size:1rem;border-block:1px solid var(--line-light)}
+.hero-typewriter span {animation:studio-type 1.2s steps(29,end) .2s forwards;max-width:29ch}
+@keyframes studio-type {to{width:29ch}}
+@media(prefers-reduced-motion:reduce){.hero-typewriter span{animation:none;width:auto}}
+.studio-caption {position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;gap:1rem;font:.6rem var(--mono);color:var(--ink-muted)}
+@media(max-width:680px){.developer-studio{height:320px;margin-top:-1.5rem}.exhibit-name{font-size:clamp(3.8rem,14vw,5.5rem)}.studio-caption{font-size:.55rem}.site-header .header-location{display:none}}
 .site-nav a[aria-current=location]::after {content:'';position:absolute;bottom:2px;left:0;right:0;height:2px;background:var(--burgundy)}
 @media(min-width:681px){.project-feature .project-visual {position:sticky;top:7rem}.project-feature{align-items:start}.project-copy{padding:1rem 0}}
 @media(max-width:680px){.site-shell .site-header {grid-template-columns:1fr auto;gap:.5rem}.site-header .site-nav {position:absolute;display:grid;left:0;right:0}.site-header .header-actions{grid-column:2}.hero .hero-actions .button {padding:.75rem .65rem;font-size:.62rem}.hero .hero-actions {flex-wrap:nowrap}.hero .hero-actions .button {width:auto;flex:1}}

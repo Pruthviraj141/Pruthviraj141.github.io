@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, ExternalLink, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
 import { ArchitectureDemo } from '../components/ArchitectureDemo';
 import { EngineeringMap } from '../components/EngineeringMap';
-import { SystemPlate } from '../components/SystemPlate';
+import { DeveloperStudio } from '../components/DeveloperStudio';
 import { ThemeToggle } from '../components/ThemeToggle';
 import '../styles/exhibition.css';
 import { achievements, articles, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
@@ -154,6 +154,7 @@ export function PortfolioPage() {
           <div className="hero-copy">
             <p className="hero-role reveal">{profile.role}</p>
             <h1 id="hero-title" className="exhibit-name" aria-label={profile.name}><span className="hero-line"><b>Pruthviraj</b></span><span className="hero-line"><b>Gavhane</b></span></h1>
+            <p className="hero-typewriter" aria-label="Building useful intelligence"><span aria-hidden="true">Building useful intelligence.</span></p>
             <p className="hero-intro">I build software that connects machine intelligence to everyday tasks, from finding evidence to saving an idea.</p>
             <div className="hero-actions reveal">
               <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>Explore my work <ArrowDownRight size={17} /></a>
@@ -165,7 +166,7 @@ export function PortfolioPage() {
               <a href={profile.links.medium} target="_blank" rel="noreferrer">Medium</a>
             </div>
           </div>
-          <SystemPlate />
+          <DeveloperStudio />
           <div className="hero-footnote reveal"><span>Based in Pune, India</span><a href="#work">Selected work ↓</a></div>
         </section>
 
@@ -188,7 +189,7 @@ export function PortfolioPage() {
             <div><p className="section-label">Architecture playground</p><h2 id="systems-title">See the thinking move.</h2></div>
             <p className="section-lede">A small, local illustration of how each system changes an input into a useful outcome.</p>
           </div>
-          <ArchitectureDemo projects={projects} />
+          <details className="engineering-details" onToggle={() => ScrollTrigger.refresh()}><summary>Explore the illustrated engineering workflows</summary><ArchitectureDemo projects={projects} /></details>
         </section>
 
         <section className="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
@@ -274,8 +275,8 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
     <article id={`exhibit-${project.id}`} className={`project-feature project-${project.id}`} data-project-feature>
       <div className="project-visual">
         <div className="project-visual-top"><span>{project.number}</span><span>{project.status}</span></div>
-        <div className="project-visual-art" aria-hidden="true"><ProjectDiagram id={project.id} /></div>
-        <div className="project-visual-bottom"><span>{project.type}</span><span>Architecture illustration</span></div>
+        <div className="project-visual-art product-identity">{project.id === 'bookmymark' ? <img src="./projects/bookmymark/sign-in.webp" width="960" height="680" alt="BookMyMark’s actual sign-in screen captured from the local application" loading="lazy" /> : <span>{project.name}</span>}</div>
+        <div className="project-visual-bottom"><span>{project.type}</span><a href={project.repo} target="_blank" rel="noreferrer">View source ↗</a></div>
       </div>
       <div className="project-copy">
         <p className="project-index">{project.number} / {project.type}</p>
@@ -301,14 +302,3 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
   );
 }
 
-function ProjectDiagram({ id }: { id: string }) {
-  const project = projects.find(item => item.id === id)!;
-  const stages = project.stages.slice(0, 4);
-  return <svg viewBox="0 0 400 270" role="img" aria-label={project.name + ' workflow illustration'}>
-    <path className="project-trace-ghost" d="M45 55C45 10 355 10 355 70S45 108 45 155 355 200 355 235" opacity=".18" />
-    <path className="project-trace" pathLength="1" strokeDasharray="1" d="M45 55C45 10 355 10 355 70S45 108 45 155 355 200 355 235" />
-    {stages.map((stage,i) => <g className="project-stage" key={stage.label} transform={`translate(${i%2 ? 310 : 90} ${45+i*57})`}>
-      <circle r="7" /><text y="26" style={{fontSize:10}}>{stage.label}</text>
-    </g>)}
-  </svg>;
-}
