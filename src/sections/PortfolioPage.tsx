@@ -231,7 +231,7 @@ export function PortfolioPage() {
         <section className="section journal-section" id="writing" aria-labelledby="writing-title">
           <div className="journal-lead" data-scroll-reveal><p className="section-label">Technical writing</p><h2 id="writing-title">Blogs</h2><p>What I build and what I learn along the way.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer">Read all blogs <ArrowUpRight size={16} /></a></div>
           <div className="article-list">
-            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal>{article.cover && <img className="blog-cover" src={article.cover} alt="" width="480" height="280" loading="lazy" />}<span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small>{article.kind} · {article.date}</small><h3>{article.title}</h3><p>{article.note}</p></span><ArrowUpRight size={18} /></a>)}
+            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal><span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small>{article.kind} · {article.date}</small><h3>{article.title}</h3></span><ArrowUpRight size={18} /></a>)}
           </div>
         </section>
 

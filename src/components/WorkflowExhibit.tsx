@@ -33,15 +33,27 @@ export function WorkflowExhibit({ project }: { project: Project }) {
   useEffect(()=>{const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)return;for(let i=0;i<24;i++){const image=new Image();image.src=`./workflows/${project.id}/${String(i).padStart(2,'0')}.webp`;}observer.disconnect();},{rootMargin:'600px'});if(root.current)observer.observe(root.current);return()=>observer.disconnect();},[project.id]);
   useGSAP(() => {
     const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
+    mm.add({motion:'(prefers-reduced-motion: no-preference)',tall:'(min-height: 800px)',desktop:'(min-width: 681px)'}, (context) => {
+      if(!context.conditions?.motion)return;
+      const visual = root.current?.closest<HTMLElement>('.project-visual');
+      const pinTarget = context.conditions.tall ? visual : root.current?.querySelector<HTMLElement>('.workflow-frame') ?? root.current;
       const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-        trigger: root.current?.closest('[data-project-feature]') ?? root.current, start: 'top 75%', end: 'top 12%', scrub:true,
+        trigger: pinTarget ?? root.current,
+        start: 'top 92px',
+        end: () => `+=${Math.round(Math.max(window.innerWidth > 680 ? 1050 : 720, window.innerHeight * 1.3))}`,
+        pin: pinTarget,
+        pinSpacing: 'margin',
+        scrub: true,
+        invalidateOnRefresh: true,
+        refreshPriority: 4 - Number(project.number),
+        onRefresh: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}},
         onUpdate: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);root.current.dataset.progress=String(self.progress);}setStep(Math.min(stages.length - 1, Math.floor(self.progress * stages.length)));setFrame(Math.round(self.progress*23));},
       } });
       timeline.current = scene;
       scene.fromTo('.workflow-route', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
       scene.fromTo('.workflow-packet', { y: 0 }, { y: 240, duration: 1 }, 0);
       scene.fromTo('.workflow-node', { x: -8, opacity: 0.45 }, { x: 0, opacity: 1, stagger: 0.15, duration: 0.35 }, 0);
+      ScrollTrigger.refresh();
       return () => { timeline.current = null; };
     });
     return () => mm.revert();
