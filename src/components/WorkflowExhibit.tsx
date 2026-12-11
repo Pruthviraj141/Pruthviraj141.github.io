@@ -20,7 +20,7 @@ const identities = {
   medbill: { title: 'Local first. Sync when ready.', icon: Database, marks: ['SQLite', 'Workers', 'D1'], line: 'A transaction should never wait for the network.' },
 };
 
-export function WorkflowExhibit({ project }: { project: Project }) {
+export function WorkflowExhibit({ project, expanded = false }: { project: Project; expanded?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const [step, setStep] = useState(0);
@@ -35,14 +35,14 @@ export function WorkflowExhibit({ project }: { project: Project }) {
     const mm = gsap.matchMedia();
     mm.add({motion:'(prefers-reduced-motion: no-preference)',tall:'(min-height: 800px)',desktop:'(min-width: 681px)'}, (context) => {
       if(!context.conditions?.motion)return;
-      const visual = root.current?.closest<HTMLElement>('.project-visual');
-      const pinTarget = context.conditions.tall ? visual : root.current?.querySelector<HTMLElement>('.workflow-frame') ?? root.current;
+      const exhibit = root.current?.closest<HTMLElement>('[data-project-feature]');
+      const pinTogether = Boolean(context.conditions.desktop && context.conditions.tall && !expanded);
       const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-        trigger: pinTarget ?? root.current,
-        start: 'top 92px',
-        end: () => `+=${Math.round(Math.max(window.innerWidth > 680 ? 1050 : 720, window.innerHeight * 1.3))}`,
-        pin: pinTarget,
-        pinSpacing: 'margin',
+        trigger: pinTogether ? exhibit : root.current,
+        start: pinTogether ? 'top 88px' : 'top 65%',
+        end: pinTogether ? '+=650' : 'bottom 55%',
+        pin: pinTogether ? exhibit : false,
+        pinSpacing: true,
         scrub: true,
         invalidateOnRefresh: true,
         refreshPriority: 4 - Number(project.number),
@@ -57,7 +57,7 @@ export function WorkflowExhibit({ project }: { project: Project }) {
       return () => { timeline.current = null; };
     });
     return () => mm.revert();
-  }, { scope: root, dependencies: [earlier], revertOnUpdate: true });
+  }, { scope: root, dependencies: [earlier, expanded], revertOnUpdate: true });
   const choose = (index: number) => { timeline.current?.progress(index / Math.max(1, stages.length - 1)); setStep(index);setFrame(Math.round(index/Math.max(1,stages.length-1)*23)); };
   return <div className={`workflow-exhibit workflow-${project.id}`} ref={root}>
     <div className="workflow-heading"><Icon size={25} strokeWidth={1.3} /><span>Workflow illustration</span><span>{project.number}</span></div>

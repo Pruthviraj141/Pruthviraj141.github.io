@@ -99,7 +99,7 @@ export function PortfolioPage() {
           scene.fromTo(art.querySelectorAll('.project-stage'), { opacity: 0.25 }, { opacity: 1, stagger: .12, ease: 'none' }, .1);
         }
         if (art) scene.fromTo(art, { yPercent: 9, rotate: index % 2 ? 5 : -5 }, { yPercent: -5, rotate: 0, ease: 'none' }, 0);
-        if (copy) scene.fromTo(copy, { yPercent: 5, opacity: 0.68 }, { yPercent: 0, opacity: 1, ease: 'none' }, 0.1);
+        void copy;
       });
       const timeline = root.current?.querySelector<HTMLElement>('.education-timeline');
       if (timeline) gsap.fromTo(timeline, { '--timeline-progress': '0%' }, { '--timeline-progress': '100%', ease: 'none', scrollTrigger: { trigger: timeline, start: 'top 76%', end: 'bottom 50%', scrub: true } });
@@ -258,10 +258,10 @@ export function PortfolioPage() {
 
 function ProjectFeature({ project, open, onToggle }: { project: (typeof projects)[number]; open: boolean; onToggle: () => void }) {
   return (
-    <article id={`exhibit-${project.id}`} className={`project-feature project-${project.id}`} data-project-feature>
+    <article id={`exhibit-${project.id}`} className={`project-feature project-${project.id}${open ? ' project-expanded' : ''}`} data-project-feature>
       <div className="project-visual">
         <div className="project-visual-top"><span>{project.number}</span><span>{project.status}</span></div>
-        <WorkflowExhibit project={project} />
+        <WorkflowExhibit project={project} expanded={open} />
         <div className="project-visual-bottom"><span>{project.type}</span><a href={project.repo} target="_blank" rel="noreferrer">View source ↗</a></div>
       </div>
       <div className="project-copy">
