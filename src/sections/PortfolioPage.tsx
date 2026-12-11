@@ -6,6 +6,7 @@ import { ArrowDownRight, ArrowUpRight, ExternalLink, Github, Linkedin, Mail, Men
 import { ArchitectureDemo } from '../components/ArchitectureDemo';
 import { EngineeringMap } from '../components/EngineeringMap';
 import { DeveloperStudio } from '../components/DeveloperStudio';
+import { WorkflowExhibit } from '../components/WorkflowExhibit';
 import { ThemeToggle } from '../components/ThemeToggle';
 import '../styles/exhibition.css';
 import { achievements, articles, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
@@ -275,7 +276,7 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
     <article id={`exhibit-${project.id}`} className={`project-feature project-${project.id}`} data-project-feature>
       <div className="project-visual">
         <div className="project-visual-top"><span>{project.number}</span><span>{project.status}</span></div>
-        <div className="project-visual-art product-identity">{project.id === 'bookmymark' ? <img src="./projects/bookmymark/sign-in.webp" width="960" height="680" alt="BookMyMark’s actual sign-in screen captured from the local application" loading="lazy" /> : <span>{project.name}</span>}</div>
+        <WorkflowExhibit project={project} />
         <div className="project-visual-bottom"><span>{project.type}</span><a href={project.repo} target="_blank" rel="noreferrer">View source ↗</a></div>
       </div>
       <div className="project-copy">
@@ -301,4 +302,5 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
     </article>
   );
 }
+
 

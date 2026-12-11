@@ -1,0 +1,26 @@
+.workflow-exhibit{padding:clamp(1.1rem,3vw,2.3rem);color:inherit;overflow:hidden}
+.workflow-heading{display:flex;gap:.7rem;align-items:center;font:.6rem var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.workflow-heading>span:last-child{margin-left:auto}
+.workflow-exhibit h4{font:400 clamp(2.1rem,3.4vw,3.8rem)/1.06 var(--serif);letter-spacing:-.045em;margin:1.6rem 0 .7rem;max-width:10em}
+.workflow-thesis{font:.73rem/1.6 var(--sans);opacity:.8;margin-bottom:1.5rem}
+.workflow-construction{position:relative;padding-left:28px}
+.workflow-spine{position:absolute;left:0;top:7px;width:24px;height:calc(100% - 14px);overflow:visible}
+.workflow-spine path{fill:none;stroke:currentColor;stroke-width:1.5}
+.workflow-track{opacity:.18}.workflow-route{opacity:.8}.workflow-packet{fill:currentColor}
+.workflow-stages{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.workflow-node button{border:1px solid transparent;border-bottom-color:currentColor;display:flex;width:100%;gap:.7rem;align-items:center;min-height:51px;padding:.7rem .4rem;background:none;color:inherit;text-align:left;font:.78rem var(--sans);cursor:pointer}
+.workflow-node button>svg:last-child{margin-left:auto;opacity:.3}
+.workflow-order{font:.55rem var(--mono);opacity:.55}
+.workflow-node[data-active=true] button{background:color-mix(in srgb,currentColor 12%,transparent);border-color:currentColor}
+.workflow-node[data-active=true] button>svg:last-child{opacity:1}
+.workflow-node[data-complete=true] .workflow-order{opacity:1}
+.workflow-explanation{min-height:116px;padding:1.2rem 0 .5rem;border-bottom:1px solid currentColor}
+.workflow-explanation>span{font:.58rem var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.workflow-explanation p{font:.83rem/1.65 var(--sans);max-width:39em;margin:.6rem 0;opacity:.85}
+.workflow-technologies{display:flex;flex-wrap:wrap;gap:1rem;padding:1rem 0;font:.64rem var(--mono)}
+.workflow-disclaimer{display:block;font:.55rem/1.5 var(--mono);opacity:.75}
+.workflow-editions{display:flex;gap:.5rem;margin:0 0 1rem;flex-wrap:wrap}
+.workflow-editions button{background:none;border:1px solid currentColor;color:inherit;min-height:44px;padding:.5rem .7rem;font:.65rem var(--sans);cursor:pointer}
+.workflow-editions button[aria-pressed=true]{background:color-mix(in srgb,currentColor 14%,transparent)}
+.workflow-node button:focus-visible,.workflow-editions button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:680px){.workflow-exhibit h4{font-size:2.7rem}.workflow-explanation{min-height:125px}.workflow-node button{font-size:.8rem}}

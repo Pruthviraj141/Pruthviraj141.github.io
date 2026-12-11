@@ -11,7 +11,7 @@ export function DeveloperStudio() {
     return () => { disposed = true; cleanup?.(); };
   }, []);
   return <div className="developer-studio" ref={host}>
-    <video className="studio-poster" poster="./studio/workspace.webp" controls playsInline preload="none" aria-label="Illustrative developer workspace animation"><source src="./studio/code-to-product.webm" type="video/webm" /></video>
+    <img className="studio-poster" src="./studio/workspace.webp" alt="Illustrated developer workspace with a laptop and mobile device" width="960" height="720" />
     <div className="studio-caption"><span>The developer’s studio</span><span>Illustration · scroll to explore</span></div>
   </div>;
 }
