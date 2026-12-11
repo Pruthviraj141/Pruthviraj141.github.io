@@ -185,7 +185,7 @@ export function PortfolioPage() {
             <div><p className="section-label">Architecture playground</p><h2 id="systems-title">How the Projects Work</h2></div>
             <p className="section-lede">A small, local illustration of how each system changes an input into a useful outcome.</p>
           </div>
-          <details className="engineering-details" onToggle={() => ScrollTrigger.refresh()}><summary>Explore the illustrated engineering workflows</summary><ArchitectureDemo projects={projects} /></details>
+          <ArchitectureDemo projects={projects} />
         </section>
 
         <section className="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
