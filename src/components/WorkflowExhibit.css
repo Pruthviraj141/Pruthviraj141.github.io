@@ -1,4 +1,5 @@
 .workflow-exhibit{padding:clamp(1.1rem,3vw,2.3rem);color:inherit;overflow:hidden}
+.workflow-frame{width:100%;height:auto;display:block;margin:1rem 0;aspect-ratio:12/5}
 .workflow-heading{display:flex;gap:.7rem;align-items:center;font:.6rem var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
 .workflow-heading>span:last-child{margin-left:auto}
 .workflow-exhibit h4{font:400 clamp(2.1rem,3.4vw,3.8rem)/1.06 var(--serif);letter-spacing:-.045em;margin:1.6rem 0 .7rem;max-width:10em}
@@ -18,6 +19,7 @@
 .workflow-explanation>span{font:.58rem var(--mono);text-transform:uppercase;letter-spacing:.08em}
 .workflow-explanation p{font:.83rem/1.65 var(--sans);max-width:39em;margin:.6rem 0;opacity:.85}
 .workflow-technologies{display:flex;flex-wrap:wrap;gap:1rem;padding:1rem 0;font:.64rem var(--mono)}
+.workflow-technologies span{display:inline-flex;align-items:center;gap:4px}
 .workflow-disclaimer{display:block;font:.55rem/1.5 var(--mono);opacity:.75}
 .workflow-editions{display:flex;gap:.5rem;margin:0 0 1rem;flex-wrap:wrap}
 .workflow-editions button{background:none;border:1px solid currentColor;color:inherit;min-height:44px;padding:.5rem .7rem;font:.65rem var(--sans);cursor:pointer}

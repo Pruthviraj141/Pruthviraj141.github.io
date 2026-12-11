@@ -36,7 +36,7 @@ html[data-theme=dark] .sheet-fill {fill:#343734}html[data-theme=dark] .sheet-edg
 .toolkit-tech-list .technology-control span {border:0;padding:0;color:inherit;font:.75rem var(--sans)}
 .toolkit-tech-list .technology-control[aria-pressed=true] {background:var(--blue);color:var(--button-text);transform:translateY(-3px)}
 .toolkit-tech-list .technology-control img {opacity:.8}
-html[data-theme=dark] .technology-control img,.technology-control[aria-pressed=true] img {filter:brightness(0) invert(1)}
+html[data-theme=dark] .technology-control img,.technology-control[aria-pressed=true] img {filter:none}
 .technology-note {font-size:.85rem;color:var(--ink-muted);max-width:28em}
 .site-nav {position:relative}.site-nav a{position:relative;min-height:44px;display:flex;align-items:center}
 .site-shell .site-header {border:0;border-bottom:1px solid var(--line);background:var(--page-bg);box-shadow:none}

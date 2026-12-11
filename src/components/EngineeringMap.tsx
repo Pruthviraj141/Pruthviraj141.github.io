@@ -16,6 +16,7 @@ export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo('.toolkit-detail', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' });
+      gsap.fromTo('.technology-control', { y: 12, opacity: .6 }, { y: 0, opacity: 1, stagger: .06, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top 85%', end: 'top 35%', scrub: true } });
     });
     return () => mm.revert();
   }, { scope: root, dependencies: [selected], revertOnUpdate: true });
@@ -74,9 +75,10 @@ export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
   );
 }
 
-const marks: Record<string, string> = {
+export const marks: Record<string, string> = {
+  Java:'java','AWS EC2':'amazonwebservices','AWS S3':'amazonwebservices',Firestore:'firebase',
   Python: 'python', React: 'react', 'React Native': 'react', TypeScript: 'typescript',
-  LangChain: 'langchain', LangGraph: 'langchain', PyTorch: 'pytorch', FastAPI: 'fastapi',
+  LangChain: 'langchain', LangGraph: 'langgraph', Qdrant:'qdrant', Redis:'redis', PyTorch: 'pytorch', FastAPI: 'fastapi',
   Hono: 'hono', Supabase: 'supabase', SQLite: 'sqlite', Docker: 'docker',
   Git: 'git', GitHub: 'github', Linux: 'linux', MySQL: 'mysql', Capacitor: 'capacitor',
   'Hugging Face': 'huggingface', 'scikit-learn': 'scikitlearn', 'Cloudflare Workers': 'cloudflare',

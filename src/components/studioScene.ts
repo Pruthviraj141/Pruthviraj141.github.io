@@ -43,11 +43,13 @@ export function mountStudio(host: HTMLElement) {
   const phoneTexture=new THREE.CanvasTexture(phoneCanvas);phoneTexture.colorSpace=THREE.SRGBColorSpace;
   const phoneScreen=new THREE.Mesh(new THREE.PlaneGeometry(.88,1.72),new THREE.MeshBasicMaterial({map:phoneTexture}));phoneScreen.position.z=.06;phone.add(phoneScreen);
   box(group,[.15,.08,2],[2.8,-.14,-1.2],brass);
-  const state={progress:0};let visible=true;let frame=0;
+  const state={progress:0};let visible=true;let dirty=true;
   function draw() {
-    frame=0;if(!visible)return;
+    if(!visible)return;dirty=false;
     const t=state.progress;
-    lid.rotation.x=-.9-Math.min(1,t/.45)*.95;
+    host.dataset.progress=t.toFixed(3);
+    lid.rotation.x=-.12-Math.min(1,t/.45)*1.73;
+    camera.position.set(6-t*1.3,6-t*.7,9-t*.4);camera.lookAt(0,.15+t*.2,0);
     phone.position.y=.1+Math.max(0,(t-.45)/.55)*1.25;
     phone.rotation.x=-Math.PI/2+Math.max(0,(t-.45)/.55)*.8;
     group.rotation.y=-.12+t*.25;
@@ -57,7 +59,8 @@ export function mountStudio(host: HTMLElement) {
     lines.forEach((line,i)=>{ctx.fillStyle=i%3===0?'#dbb883':'#c8d9db';ctx.font='23px monospace';ctx.fillText(line.slice(0,Math.floor(t*160)),45,118+i*44);});texture.needsUpdate=true;
     renderer.render(scene,camera);host.dataset.ready='true';
   }
-  const requestDraw=()=>{if(!frame)frame=requestAnimationFrame(draw);};
+  const requestDraw=()=>{dirty=true;};
+  const renderTick=()=>{if(dirty&&visible)draw();};gsap.ticker.add(renderTick);
   const resize=new ResizeObserver(()=>{const {width,height}=host.getBoundingClientRect();renderer.setSize(width,height);camera.aspect=width/height;camera.updateProjectionMatrix();requestDraw();});resize.observe(host);
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)requestDraw();});observer.observe(host);
   const themeObserver = new MutationObserver(()=>{
@@ -68,10 +71,11 @@ export function mountStudio(host: HTMLElement) {
   const mm=gsap.matchMedia();
   mm.add({desktop:'(min-width: 681px)', mobile:'(max-width: 680px)', motion:'(prefers-reduced-motion: no-preference)'},context=>{
     if (!context.conditions?.motion) return;
-    gsap.to(state,{progress:1,ease:'none',onUpdate:requestDraw,scrollTrigger:{trigger:host,start:context.conditions.desktop?'top 20%':'top 75%',end:context.conditions.desktop?'bottom 15%':'bottom 30%',scrub:.35}});
+    gsap.to(state,{progress:1,ease:'none',onUpdate:requestDraw,scrollTrigger:{trigger:context.conditions.desktop?host.closest('.hero'):host,pin:context.conditions.desktop?host.closest('.hero'):host,start:context.conditions.desktop?'top 90px':'top 80px',end:context.conditions.desktop?'+=580':'+=420',scrub:true,invalidateOnRefresh:true,refreshPriority:10}});
   });
   mm.add('(prefers-reduced-motion: reduce)',()=>{state.progress=1;requestDraw();});
   const move=(event:PointerEvent)=>{if(event.pointerType!=='mouse'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;group.rotation.z=(event.offsetX/host.clientWidth-.5)*.025;requestDraw();};host.addEventListener('pointermove',move);
   requestDraw();
-  return ()=>{mm.revert();resize.disconnect();observer.disconnect();themeObserver.disconnect();cancelAnimationFrame(frame);host.removeEventListener('pointermove',move);scene.traverse(object=>{if(object instanceof THREE.Mesh){object.geometry.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(m=>m.dispose());}});texture.dispose();phoneTexture.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
+  ScrollTrigger.refresh();
+  return ()=>{mm.revert();resize.disconnect();observer.disconnect();themeObserver.disconnect();gsap.ticker.remove(renderTick);host.removeEventListener('pointermove',move);scene.traverse(object=>{if(object instanceof THREE.Mesh){object.geometry.dispose();const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(m=>m.dispose());}});texture.dispose();phoneTexture.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
 }

@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDownRight, ArrowUpRight, ExternalLink, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
 import { ArchitectureDemo } from '../components/ArchitectureDemo';
-import { EngineeringMap } from '../components/EngineeringMap';
+import { EngineeringMap, marks } from '../components/EngineeringMap';
 import { DeveloperStudio } from '../components/DeveloperStudio';
 import { WorkflowExhibit } from '../components/WorkflowExhibit';
 import { ThemeToggle } from '../components/ThemeToggle';
 import '../styles/exhibition.css';
-import { achievements, articles, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
+import '../styles/refinements.css';
+import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
+import articles from '../content/blogs.json';
+import { achievements, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
 
 const navItems = [
   { label: 'Work', href: '#work' },
@@ -24,8 +27,6 @@ export function PortfolioPage() {
   const root = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openProject, setOpenProject] = useState<string | null>(null);
-  const [labFilter, setLabFilter] = useState('All');
-  const [labQuery, setLabQuery] = useState('');
   const [activeSection, setActiveSection] = useState('');
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
@@ -79,11 +80,11 @@ export function PortfolioPage() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.25 } });
+      gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
       gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
       const hero = root.current?.querySelector<HTMLElement>('.hero');
       if (hero) {
-        const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.45 } });
+        const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
         scene.to('.hero-line:last-child b', { xPercent: 5 }, 0);
         gsap.from('.hero-line b', { yPercent: 102, stagger: 0.08, duration: 0.68, ease: 'power3.out', clearProps: 'transform' });
       }
@@ -91,8 +92,8 @@ export function PortfolioPage() {
         const visual = feature.querySelector<HTMLElement>('.project-visual');
         const copy = feature.querySelector<HTMLElement>('.project-copy');
         const art = feature.querySelector<SVGElement>('.project-visual-art svg');
-        const scene = gsap.timeline({ scrollTrigger: { trigger: feature, start: 'top 92%', end: 'bottom 18%', scrub: 0.55 } });
-        if (visual) scene.fromTo(visual, { yPercent: 7, scale: 0.92, clipPath: 'inset(8% 2% 8% 2%)' }, { yPercent: -5, scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none' }, 0);
+        const scene = gsap.timeline({ scrollTrigger: { trigger: feature, start: 'top 92%', end: 'bottom 18%', scrub: true } });
+        void visual;
         if (art) {
           scene.fromTo(art.querySelectorAll('.project-trace'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none' }, 0);
           scene.fromTo(art.querySelectorAll('.project-stage'), { opacity: 0.25 }, { opacity: 1, stagger: .12, ease: 'none' }, .1);
@@ -101,14 +102,14 @@ export function PortfolioPage() {
         if (copy) scene.fromTo(copy, { yPercent: 5, opacity: 0.68 }, { yPercent: 0, opacity: 1, ease: 'none' }, 0.1);
       });
       const timeline = root.current?.querySelector<HTMLElement>('.education-timeline');
-      if (timeline) gsap.fromTo(timeline, { '--timeline-progress': '0%' }, { '--timeline-progress': '100%', ease: 'none', scrollTrigger: { trigger: timeline, start: 'top 76%', end: 'bottom 50%', scrub: 0.3 } });
+      if (timeline) gsap.fromTo(timeline, { '--timeline-progress': '0%' }, { '--timeline-progress': '100%', ease: 'none', scrollTrigger: { trigger: timeline, start: 'top 76%', end: 'bottom 50%', scrub: true } });
       gsap.utils.toArray<HTMLElement>('.achievement-row').forEach((row) => {
-        gsap.fromTo(row, { xPercent: 5, opacity: 0.55 }, { xPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 48%', scrub: 0.4 } });
+        gsap.fromTo(row, { xPercent: 5, opacity: 0.55 }, { xPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 48%', scrub: true } });
       });
       const divider = root.current?.querySelector<HTMLElement>('.liquid-divider svg');
       if (divider) gsap.fromTo(divider, { scaleY: 0.45, transformOrigin: 'bottom center' }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: divider, start: 'top bottom', end: 'bottom 55%', scrub: true } });
       const contact = root.current?.querySelector<HTMLElement>('.contact-inner');
-      if (contact) gsap.fromTo(contact, { yPercent: 9, opacity: 0.65 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 95%', end: 'top 40%', scrub: 0.4 } });
+      if (contact) gsap.fromTo(contact, { yPercent: 9, opacity: 0.65 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 95%', end: 'top 40%', scrub: true } });
     });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 681px)', () => {
       const header = root.current?.querySelector<HTMLElement>('.site-header');
@@ -116,13 +117,6 @@ export function PortfolioPage() {
     });
     return () => mm.revert();
   }, { scope: root });
-
-  const filters = ['All', 'AI & machine learning', 'Full-stack & backend', 'Mobile applications', 'Developer tools', 'Automation', 'Experiments'];
-  const visibleLabProjects = labProjects.filter((project) => {
-    const matchesFilter = labFilter === 'All' || project.categories.includes(labFilter);
-    const matchesQuery = `${project.name} ${project.type} ${project.note}`.toLowerCase().includes(labQuery.toLowerCase());
-    return matchesFilter && matchesQuery;
-  });
 
   const scrollTo = (href: string) => {
     setMenuOpen(false);
@@ -132,6 +126,7 @@ export function PortfolioPage() {
 
   return (
     <div className="site-shell" ref={root}>
+      <ScrollCoordinator />
       <a className="skip-link" href="#main">Skip to content</a>
       <header className={compactNav ? 'site-header is-compact' : 'site-header'}>
         <a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home"><span className="header-monogram">Pg.</span><span className="header-location">Pune, India</span></a>
@@ -155,7 +150,7 @@ export function PortfolioPage() {
           <div className="hero-copy">
             <p className="hero-role reveal">{profile.role}</p>
             <h1 id="hero-title" className="exhibit-name" aria-label={profile.name}><span className="hero-line"><b>Pruthviraj</b></span><span className="hero-line"><b>Gavhane</b></span></h1>
-            <p className="hero-typewriter" aria-label="Building useful intelligence"><span aria-hidden="true">Building useful intelligence.</span></p>
+            <TypingIntro />
             <p className="hero-intro">I build software that connects machine intelligence to everyday tasks, from finding evidence to saving an idea.</p>
             <div className="hero-actions reveal">
               <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>Explore my work <ArrowDownRight size={17} /></a>
@@ -174,8 +169,8 @@ export function PortfolioPage() {
         
         <section className="section work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading" data-scroll-reveal>
-            <div><p className="section-label">Selected engineering work</p><h2 id="work-title">Selected work.</h2></div>
-            <p className="section-lede">Four projects that show how I move from a real problem to a working system — with the trade-offs left visible.</p>
+            <div><p className="section-label">Selected engineering work</p><h2 id="work-title">My Projects</h2></div>
+            <p className="section-lede">Explore the problems, implementation and technical decisions behind my main projects.</p>
           </div>
           <div className="project-list">
             {projects.map((project) => (
@@ -187,7 +182,7 @@ export function PortfolioPage() {
         <div className="liquid-divider" aria-hidden="true"><svg viewBox="0 0 1200 48" preserveAspectRatio="none"><path d="M0 33C128 4 228 47 347 28S560 6 688 30s252 17 348-7c66-16 117-13 164-3v28H0Z" /></svg></div>
         <section className="section architecture-section" id="systems" aria-labelledby="systems-title">
           <div className="section-heading section-heading-light" data-scroll-reveal>
-            <div><p className="section-label">Architecture playground</p><h2 id="systems-title">See the thinking move.</h2></div>
+            <div><p className="section-label">Architecture playground</p><h2 id="systems-title">How the Projects Work</h2></div>
             <p className="section-lede">A small, local illustration of how each system changes an input into a useful outcome.</p>
           </div>
           <details className="engineering-details" onToggle={() => ScrollTrigger.refresh()}><summary>Explore the illustrated engineering workflows</summary><ArchitectureDemo projects={projects} /></details>
@@ -195,7 +190,7 @@ export function PortfolioPage() {
 
         <section className="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
           <div className="section-heading" data-scroll-reveal>
-            <div><p className="section-label">Engineering toolkit</p><h2 id="toolkit-title">Inside the stack.</h2></div>
+            <div><p className="section-label">Engineering toolkit</p><h2 id="toolkit-title">Technical Skills</h2></div>
             <p className="section-lede">Choose a layer to see the technologies and real projects it connects to.</p>
           </div>
           <EngineeringMap toolkit={toolkit} projects={projects} labProjects={labProjects} />
@@ -204,7 +199,7 @@ export function PortfolioPage() {
         <section className="section recognition-section" id="recognition" aria-labelledby="recognition-title">
           <div className="recognition-intro" data-scroll-reveal>
             <p className="section-label">Achievements & recognition</p>
-            <h2 id="recognition-title">Recognition.</h2>
+            <h2 id="recognition-title">Achievements</h2>
             <p>Hackathons and project competitions, as recorded in my résumé.</p>
           </div>
           <div className="achievement-list">
@@ -219,7 +214,7 @@ export function PortfolioPage() {
         </section>
 
         <section className="section education-section" id="education" aria-labelledby="education-title">
-          <div className="education-lead" data-scroll-reveal><p className="section-label">Educational journey</p><h2 id="education-title">Academic journey.</h2></div>
+          <div className="education-lead" data-scroll-reveal><p className="section-label">Educational journey</p><h2 id="education-title">Education</h2></div>
           <div className="education-timeline">
             {education.map((item) => <article className="education-item" key={item.period} data-scroll-reveal><div className="education-dot" /><p className="mono-label">{item.period}</p><h3>{item.title}</h3><p>{item.institution}</p><strong>{item.result}</strong><span>{item.detail}</span></article>)}
           </div>
@@ -227,40 +222,30 @@ export function PortfolioPage() {
 
         <section className="section lab-section" id="lab" aria-labelledby="lab-title">
           <div className="section-heading" data-scroll-reveal>
-            <div><p className="section-label">Engineering lab</p><h2 id="lab-title">The project archive.</h2></div>
-            <p className="section-lede">Explore experiments, developer tools and applications by topic.</p>
+            <div><p className="section-label">Engineering lab</p><h2 id="lab-title">Project Archive</h2></div>
+            <p className="section-lede">More applications, tools and experiments.</p>
           </div>
-          <div className="lab-controls" role="search">
-            <label className="search-label" htmlFor="lab-search">Search the lab</label>
-            <input id="lab-search" value={labQuery} onChange={(event) => setLabQuery(event.target.value)} placeholder="Try ‘offline’, ‘AI’ or ‘extension’" />
-            <div className="filter-list" aria-label="Filter lab projects">
-              {filters.map((filter) => <button key={filter} type="button" className={labFilter === filter ? 'filter-button is-active' : 'filter-button'} onClick={() => setLabFilter(filter)}>{filter}</button>)}
-            </div>
-          </div>
-          <p className="lab-results" role="status" aria-live="polite">{visibleLabProjects.length} {visibleLabProjects.length === 1 ? 'project' : 'projects'} shown</p>
-          <div className="lab-list" aria-live="polite">
-            {visibleLabProjects.map((project, index) => <a className="lab-row" href={project.repo} target="_blank" rel="noreferrer" key={project.name}><span className="lab-index">{String(index + 1).padStart(2, '0')}</span><span><strong>{project.name}</strong><small>{project.type}</small></span><span className="lab-note">{project.note}</span><ExternalLink size={16} /></a>)}
-            {visibleLabProjects.length === 0 && <p className="empty-state">No lab entry matches that filter yet.</p>}
-          </div>
+          <ProjectArchive />
         </section>
 
         <section className="section journal-section" id="writing" aria-labelledby="writing-title">
-          <div className="journal-lead" data-scroll-reveal><p className="section-label">Technical writing</p><h2 id="writing-title">Notes from the build.</h2><p>A small selection from my Medium profile — product notes, experiments and the lessons between them.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer">Visit the complete journal <ArrowUpRight size={16} /></a></div>
+          <div className="journal-lead" data-scroll-reveal><p className="section-label">Technical writing</p><h2 id="writing-title">Blogs</h2><p>What I build and what I learn along the way.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer">Read all blogs <ArrowUpRight size={16} /></a></div>
           <div className="article-list">
-            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal><span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small>{article.kind} · {article.date}</small><h3>{article.title}</h3><p>{article.note}</p></span><ArrowUpRight size={18} /></a>)}
+            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal>{article.cover && <img className="blog-cover" src={article.cover} alt="" width="480" height="280" loading="lazy" />}<span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small>{article.kind} · {article.date}</small><h3>{article.title}</h3><p>{article.note}</p></span><ArrowUpRight size={18} /></a>)}
           </div>
         </section>
 
         <section className="section profiles-section" id="about" aria-labelledby="profiles-title">
-          <div className="profiles-copy" data-scroll-reveal><p className="section-label">About & problem-solving</p><h2 id="profiles-title">The quiet discipline behind the visible work.</h2><p>I’m interested in building intelligent software that earns its complexity by making something genuinely more useful. My resume reports 300+ DSA problems across LeetCode and GeeksforGeeks; the figure is a static snapshot, not a live API chart.</p></div>
+          <div className="profiles-copy" data-scroll-reveal><p className="section-label">About & problem-solving</p><h2 id="profiles-title">About Me</h2><p>I enjoy building useful applications and learning how software systems work. My resume reports 300+ DSA problems across LeetCode and GeeksforGeeks; the figure is a static snapshot, not a live API chart.</p></div>
           <div className="profile-links"><a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={19} /><span>GitHub<small>Repositories, source and history</small></span><ArrowUpRight size={17} /></a><a href={profile.links.leetcode} target="_blank" rel="noreferrer"><span className="profile-mark">LC</span><span>LeetCode<small>Problem-solving profile</small></span><ArrowUpRight size={17} /></a><a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span>LinkedIn<small>Professional profile</small></span><ArrowUpRight size={17} /></a></div>
         </section>
 
+        <section className="section"><ActivityCalendars /></section>
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <div className="contact-inner">
             <p className="section-label">About & contact</p>
-            <h2 id="contact-title">Have a useful problem in mind?</h2>
-            <p>I’m interested in building intelligent software that earns its complexity by making something genuinely more useful.</p>
+            <h2 id="contact-title">Contact Me</h2>
+            <p>I enjoy building useful applications and learning how software systems work.</p>
             <div className="contact-actions"><a className="button button-light" href={`mailto:${profile.email}`}><Mail size={17} /> {profile.email}</a><a className="button button-outline-light" href={`tel:${profile.phone.replaceAll(' ', '')}`}><Phone size={17} /> {profile.phone}</a></div>
           </div>
         </section>
@@ -288,7 +273,7 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
           <strong>{project.metrics?.[0]?.value ?? 'Implementation'}</strong>
           <span>{project.metrics?.[0]?.note ?? project.status.replace(' · ', ' — ')}</span>
         </div>
-        <div className="project-stack">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
+        <div className="project-stack">{project.stack.map((item) => <span key={item}>{marks[item]&&<img src={`./marks/${marks[item]}.svg`} width="20" height="20" loading="lazy" alt=""/>}{item}</span>)}</div>
         <button type="button" className="project-toggle" onClick={onToggle} aria-expanded={open} aria-controls={`${project.id}-details`}><span>{open ? 'Close case study' : 'Read case study'}</span>{open ? <Minus size={18} /> : <Plus size={18} />}</button>
         <div id={`${project.id}-details`} className={open ? 'case-study is-open' : 'case-study'} hidden={!open}>
           <div><span className="mono-label">The problem</span><p>{project.problem}</p></div>

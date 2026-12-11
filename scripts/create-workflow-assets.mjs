@@ -1,0 +1,9 @@
+import fs from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+const specs={blucare:['Safety','LangGraph','Qdrant','Rerank','Response'],signvision:['Text / speech','NLP','Sign lookup','SiGML','Avatar'],bookmymark:['Share URL','Save','AI enrich','Organise','Sync'],medbill:['Bill','SQLite','Queue','Reconnect','D1 sync']};
+for(const [id,labels] of Object.entries(specs)){const folder=`public/workflows/${id}`;await fs.mkdir(folder,{recursive:true});const frames=[];
+for(let n=0;n<24;n++){const p=n/23;const shapes=labels.map((label,i)=>{const x=42+i*102,y=130+(i%2)*28;const active=p*4>=i;return `<path d="M${x} ${y}l40 -22 40 22 -40 22Z" fill="${active?'#a58a5b':'#454c50'}"/><path d="M${x} ${y}v20l40 22v-20Z" fill="#343b40"/><path d="M${x+40} ${y+22}l40 -22v20l-40 22Z" fill="#232b30"/><text x="${x+40}" y="${y+70}" text-anchor="middle" fill="#f7f5ef" font-family="DejaVu Sans" font-size="12">${label}</text><text x="${x+40}" y="${y+3}" text-anchor="middle" fill="#101010" font-family="DejaVu Sans" font-size="15">0${i+1}</text>`;}).join('');const x=82+p*408,y=83+Math.sin(p*Math.PI*4)*14;
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="250"><rect width="600" height="250" fill="#16191b"/><path d="M82 83 Q184 108 286 83 T490 83" fill="none" stroke="#858a86" stroke-width="1"/>${shapes}<circle cx="${x}" cy="${y}" r="6" fill="#e6cf9c"/><text x="24" y="26" fill="#c4c5bd" font-family="DejaVu Sans" font-size="10">ILLUSTRATED WORKFLOW / ${Math.round(p*100)}%</text></svg>`;
+const tmp=`/tmp/${id}-${n}.svg`;await fs.writeFile(tmp,svg);const output=`${folder}/${String(n).padStart(2,'0')}.webp`;execFileSync('convert',[tmp,output]);frames.push(output);}
+execFileSync('convert',['-delay','9','-loop','0',...frames,`${folder}/preview.gif`]);}
+console.log('Created four GIF previews and 96 WebP workflow frames.');
