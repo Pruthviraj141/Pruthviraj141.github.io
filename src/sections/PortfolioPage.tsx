@@ -5,9 +5,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, ExternalLink, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
 import { ArchitectureDemo } from '../components/ArchitectureDemo';
 import { EngineeringMap } from '../components/EngineeringMap';
-import { GeometricSignal } from '../components/GeometricSignal';
+import { SystemPlate } from '../components/SystemPlate';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { IntentSequence } from '../components/IntentSequence';
+import '../styles/exhibition.css';
 import { achievements, articles, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
 
 const navItems = [
@@ -83,9 +83,8 @@ export function PortfolioPage() {
       const hero = root.current?.querySelector<HTMLElement>('.hero');
       if (hero) {
         const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.45 } });
-        scene.to('.hero-title', { yPercent: -18 }, 0)
-          .to('.signal-stage', { yPercent: -13, scale: 0.87, rotate: -7 }, 0)
-          .to('.hero-footnote', { yPercent: -25, opacity: 0.3 }, 0.2);
+        scene.to('.hero-line:last-child b', { xPercent: 5 }, 0);
+        gsap.from('.hero-line b', { yPercent: 102, stagger: 0.08, duration: 0.68, ease: 'power3.out', clearProps: 'transform' });
       }
       gsap.utils.toArray<HTMLElement>('[data-project-feature]').forEach((feature, index) => {
         const visual = feature.querySelector<HTMLElement>('.project-visual');
@@ -93,6 +92,10 @@ export function PortfolioPage() {
         const art = feature.querySelector<SVGElement>('.project-visual-art svg');
         const scene = gsap.timeline({ scrollTrigger: { trigger: feature, start: 'top 92%', end: 'bottom 18%', scrub: 0.55 } });
         if (visual) scene.fromTo(visual, { yPercent: 7, scale: 0.92, clipPath: 'inset(8% 2% 8% 2%)' }, { yPercent: -5, scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none' }, 0);
+        if (art) {
+          scene.fromTo(art.querySelectorAll('.project-trace'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none' }, 0);
+          scene.fromTo(art.querySelectorAll('.project-stage'), { opacity: 0.25 }, { opacity: 1, stagger: .12, ease: 'none' }, .1);
+        }
         if (art) scene.fromTo(art, { yPercent: 9, rotate: index % 2 ? 5 : -5 }, { yPercent: -5, rotate: 0, ease: 'none' }, 0);
         if (copy) scene.fromTo(copy, { yPercent: 5, opacity: 0.68 }, { yPercent: 0, opacity: 1, ease: 'none' }, 0.1);
       });
@@ -130,7 +133,7 @@ export function PortfolioPage() {
     <div className="site-shell" ref={root}>
       <a className="skip-link" href="#main">Skip to content</a>
       <header className={compactNav ? 'site-header is-compact' : 'site-header'}>
-        <a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home">Pruthviraj <span>Gavhane</span></a>
+        <a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home"><span className="header-monogram">Pg.</span><span className="header-location">Pune, India</span></a>
         <nav ref={navigationRef} id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
           <span className="nav-active-rail" aria-hidden="true" />
           {navItems.map((item) => <a key={item.href} href={item.href} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
@@ -150,10 +153,8 @@ export function PortfolioPage() {
         <section className="hero" id="top" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="hero-role reveal">{profile.role}</p>
-            <h1 id="hero-title" className="hero-name reveal">{profile.name}</h1>
-            <p className="hero-title reveal" aria-hidden="true"><span>Engineering</span><em>with intent.</em></p>
-            <p className="hero-typewriter" aria-label="Ideas become systems."><span aria-hidden="true">Ideas become systems.</span></p>
-            <p className="hero-intro reveal">{profile.statement}</p>
+            <h1 id="hero-title" className="exhibit-name" aria-label={profile.name}><span className="hero-line"><b>Pruthviraj</b></span><span className="hero-line"><b>Gavhane</b></span></h1>
+            <p className="hero-intro">I build software that connects machine intelligence to everyday tasks, from finding evidence to saving an idea.</p>
             <div className="hero-actions reveal">
               <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>Explore my work <ArrowDownRight size={17} /></a>
               <a className="button button-quiet" href={profile.links.resume}>View resume <ArrowUpRight size={16} /></a>
@@ -164,14 +165,14 @@ export function PortfolioPage() {
               <a href={profile.links.medium} target="_blank" rel="noreferrer">Medium</a>
             </div>
           </div>
-          <GeometricSignal />
-          <div className="hero-footnote reveal"><span>Based in Pune, India</span><span>Building useful systems, one considered decision at a time.</span></div>
+          <SystemPlate />
+          <div className="hero-footnote reveal"><span>Based in Pune, India</span><a href="#work">Selected work ↓</a></div>
         </section>
 
-        <IntentSequence />
+        
         <section className="section work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading" data-scroll-reveal>
-            <div><p className="section-label">Selected engineering work</p><h2 id="work-title">Systems built to be useful.</h2></div>
+            <div><p className="section-label">Selected engineering work</p><h2 id="work-title">Selected work.</h2></div>
             <p className="section-lede">Four projects that show how I move from a real problem to a working system — with the trade-offs left visible.</p>
           </div>
           <div className="project-list">
@@ -192,7 +193,7 @@ export function PortfolioPage() {
 
         <section className="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
           <div className="section-heading" data-scroll-reveal>
-            <div><p className="section-label">Engineering toolkit</p><h2 id="toolkit-title">Tools are relationships, not badges.</h2></div>
+            <div><p className="section-label">Engineering toolkit</p><h2 id="toolkit-title">Inside the stack.</h2></div>
             <p className="section-lede">Choose a layer to see the technologies and real projects it connects to.</p>
           </div>
           <EngineeringMap toolkit={toolkit} projects={projects} labProjects={labProjects} />
@@ -201,8 +202,8 @@ export function PortfolioPage() {
         <section className="section recognition-section" id="recognition" aria-labelledby="recognition-title">
           <div className="recognition-intro" data-scroll-reveal>
             <p className="section-label">Achievements & recognition</p>
-            <h2 id="recognition-title">The work has travelled beyond the repository.</h2>
-            <p>Recognition is included as reported in my resume. Certificates and event imagery will be added only when the original assets are approved.</p>
+            <h2 id="recognition-title">Recognition.</h2>
+            <p>Hackathons and project competitions, as recorded in my résumé.</p>
           </div>
           <div className="achievement-list">
             {achievements.map((achievement, index) => (
@@ -216,7 +217,7 @@ export function PortfolioPage() {
         </section>
 
         <section className="section education-section" id="education" aria-labelledby="education-title">
-          <div className="education-lead" data-scroll-reveal><p className="section-label">Educational journey</p><h2 id="education-title">A foundation in computing and intelligent systems.</h2></div>
+          <div className="education-lead" data-scroll-reveal><p className="section-label">Educational journey</p><h2 id="education-title">Academic journey.</h2></div>
           <div className="education-timeline">
             {education.map((item) => <article className="education-item" key={item.period} data-scroll-reveal><div className="education-dot" /><p className="mono-label">{item.period}</p><h3>{item.title}</h3><p>{item.institution}</p><strong>{item.result}</strong><span>{item.detail}</span></article>)}
           </div>
@@ -224,8 +225,8 @@ export function PortfolioPage() {
 
         <section className="section lab-section" id="lab" aria-labelledby="lab-title">
           <div className="section-heading" data-scroll-reveal>
-            <div><p className="section-label">Engineering lab</p><h2 id="lab-title">A working archive, not a graveyard.</h2></div>
-            <p className="section-lede">Other meaningful work stays discoverable without asking every experiment to perform like a flagship.</p>
+            <div><p className="section-label">Engineering lab</p><h2 id="lab-title">The project archive.</h2></div>
+            <p className="section-lede">Explore experiments, developer tools and applications by topic.</p>
           </div>
           <div className="lab-controls" role="search">
             <label className="search-label" htmlFor="lab-search">Search the lab</label>
@@ -270,7 +271,7 @@ export function PortfolioPage() {
 
 function ProjectFeature({ project, open, onToggle }: { project: (typeof projects)[number]; open: boolean; onToggle: () => void }) {
   return (
-    <article className={`project-feature project-${project.id}`} data-project-feature>
+    <article id={`exhibit-${project.id}`} className={`project-feature project-${project.id}`} data-project-feature>
       <div className="project-visual">
         <div className="project-visual-top"><span>{project.number}</span><span>{project.status}</span></div>
         <div className="project-visual-art" aria-hidden="true"><ProjectDiagram id={project.id} /></div>
@@ -301,8 +302,13 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
 }
 
 function ProjectDiagram({ id }: { id: string }) {
-  if (id === 'blucare') return <svg viewBox="0 0 380 250"><path d="M28 125H352M190 25v200" /><circle cx="190" cy="125" r="42" /><circle cx="28" cy="125" r="8" /><circle cx="352" cy="125" r="8" /><circle cx="190" cy="25" r="8" /><circle cx="190" cy="225" r="8" /><text x="190" y="130">RAG</text></svg>;
-  if (id === 'signvision') return <svg viewBox="0 0 380 250"><path d="M30 172C92 40 130 40 190 125s98 84 160-48" /><path d="M30 78c58 76 100 76 160 0s101-75 160 0" /><circle cx="190" cy="125" r="16" /><text x="190" y="130">ISL</text></svg>;
-  if (id === 'bookmymark') return <svg viewBox="0 0 380 250"><rect x="30" y="72" width="72" height="110" rx="3" /><rect x="154" y="72" width="72" height="110" rx="3" /><rect x="278" y="72" width="72" height="110" rx="3" /><path d="M102 127h52M226 127h52" /><circle cx="127" cy="127" r="5" /><circle cx="251" cy="127" r="5" /><text x="190" y="218">save / enrich / sync</text></svg>;
-  return <svg viewBox="0 0 380 250"><path d="M26 125h326" /><rect x="36" y="92" width="70" height="66" rx="3" /><rect x="155" y="92" width="70" height="66" rx="3" /><rect x="274" y="92" width="70" height="66" rx="3" /><path d="M106 125h49M225 125h49" /><circle cx="125" cy="125" r="6" /><circle cx="244" cy="125" r="6" /><text x="190" y="203">local / queue / sync</text></svg>;
+  const project = projects.find(item => item.id === id)!;
+  const stages = project.stages.slice(0, 4);
+  return <svg viewBox="0 0 400 270" role="img" aria-label={project.name + ' workflow illustration'}>
+    <path className="project-trace-ghost" d="M45 55C45 10 355 10 355 70S45 108 45 155 355 200 355 235" opacity=".18" />
+    <path className="project-trace" pathLength="1" strokeDasharray="1" d="M45 55C45 10 355 10 355 70S45 108 45 155 355 200 355 235" />
+    {stages.map((stage,i) => <g className="project-stage" key={stage.label} transform={`translate(${i%2 ? 310 : 90} ${45+i*57})`}>
+      <circle r="7" /><text y="26" style={{fontSize:10}}>{stage.label}</text>
+    </g>)}
+  </svg>;
 }

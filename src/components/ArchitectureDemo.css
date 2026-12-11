@@ -1,0 +1,50 @@
+.pipeline-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.pipeline-choices button {
+  min-height: 44px;
+  padding: .55rem .85rem;
+  border: 1px solid var(--line-light);
+  color: var(--ivory);
+  background: transparent;
+  font: inherit;
+  font-size: .8rem;
+}
+.pipeline-choices button[aria-pressed="true"] {
+  background: var(--ivory);
+  color: var(--chapter);
+}
+.architecture-visual svg.pipeline-map {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+.pipeline-edge {
+  fill: none;
+  stroke: var(--brass);
+  stroke-width: 2;
+}
+.pipeline-edge.bypassed {
+  stroke: var(--ivory);
+  stroke-dasharray: 3 6;
+  opacity: .4;
+}
+.pipeline-stop { cursor: pointer; }
+.pipeline-stop[aria-disabled="true"] { cursor: default; }
+.pipeline-ring {
+  fill: var(--chapter);
+  stroke: var(--brass);
+  stroke-width: 2;
+}
+.pipeline-stop:focus-visible .pipeline-ring { stroke: var(--ivory); stroke-width: 4; }
+.pipeline-stop text {
+  font: 14px var(--sans);
+  fill: var(--ivory);
+}
+.pipeline-stop[aria-disabled="true"] .pipeline-ring { stroke-dasharray: 3 4; }
+.pipeline-packet { fill: var(--ivory); pointer-events: none; }
+@media (max-width: 680px) {
+  .architecture-visual svg.pipeline-map { max-width: 360px; margin-inline: auto; }
+}

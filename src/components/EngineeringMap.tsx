@@ -8,6 +8,7 @@ type Props = { toolkit: { id: string; label: string; description: string; techno
 
 export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
   const [selected, setSelected] = useState(toolkit[0].id);
+  const [technology, setTechnology] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const layer = toolkit.find((item) => item.id === selected) ?? toolkit[0];
 
@@ -32,13 +33,13 @@ export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
             tabIndex={item.id === selected ? 0 : -1}
             className={item.id === selected ? 'toolkit-layer is-active' : 'toolkit-layer'}
             key={item.id}
-            onClick={() => setSelected(item.id)}
+            onClick={() => { setSelected(item.id); setTechnology(null); }}
             onKeyDown={(event) => {
               if (event.key !== 'ArrowRight' && event.key !== 'ArrowDown' && event.key !== 'ArrowLeft' && event.key !== 'ArrowUp') return;
               event.preventDefault();
               const direction = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1;
               const next = toolkit[(index + direction + toolkit.length) % toolkit.length];
-              setSelected(next.id);
+              setSelected(next.id); setTechnology(null);
               requestAnimationFrame(() => document.getElementById(`toolkit-tab-${next.id}`)?.focus());
             }}
           >
@@ -52,12 +53,16 @@ export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
         <h3>{layer.label}</h3>
         <p className="toolkit-description">{layer.description}</p>
         <div className="toolkit-tech-list">
-          {layer.technologies.map((technology) => <span key={technology}>{technology}</span>)}
+          {layer.technologies.map((name) => {
+            const mark = marks[name];
+            return <button className="technology-control" type="button" aria-pressed={technology === name} onClick={() => setTechnology(technology === name ? null : name)} key={name}>{mark && <img src={'./marks/' + mark + '.svg'} width="23" height="23" alt="" loading="lazy" />}<span>{name}</span></button>;
+          })}
         </div>
         <div className="toolkit-projects">
-          <p className="mono-label">Seen in these projects</p>
+          <p className="mono-label">{technology ? technology + ' / project evidence' : 'Seen in these projects'}</p>
+          {technology && !projects.some(item => item.stack.includes(technology) || technology === 'Python' && item.stack.includes('FastAPI') || technology === 'SQLite' && item.stack.some(s => s.includes('SQLite'))) && <p className="technology-note">Included in my resume toolkit. Explore the source repositories for individual implementations.</p>}
           <div className="toolkit-project-links">
-            {layer.projects.map((name) => {
+            {(technology ? projects.filter(item => item.stack.some(stack => stack === technology || (technology === 'SQLite' && stack.includes('SQLite')) || (technology === 'LangChain' && stack === 'LangChain') || (technology === 'Python' && stack === 'FastAPI'))).map(item => item.name) : layer.projects).map((name) => {
               const project = projects.find((item) => item.name === name || item.id === name.toLowerCase());
               const labProject = labProjects.find((item) => item.name === name);
               return <a href={project?.repo ?? labProject?.repo ?? '#lab'} target={project || labProject ? '_blank' : undefined} rel={project || labProject ? 'noreferrer' : undefined} key={name}>{name}</a>;
@@ -68,3 +73,11 @@ export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
     </div>
   );
 }
+
+const marks: Record<string, string> = {
+  Python: 'python', React: 'react', 'React Native': 'react', TypeScript: 'typescript',
+  LangChain: 'langchain', LangGraph: 'langchain', PyTorch: 'pytorch', FastAPI: 'fastapi',
+  Hono: 'hono', Supabase: 'supabase', SQLite: 'sqlite', Docker: 'docker',
+  Git: 'git', GitHub: 'github', Linux: 'linux', MySQL: 'mysql', Capacitor: 'capacitor',
+  'Hugging Face': 'huggingface', 'scikit-learn': 'scikitlearn', 'Cloudflare Workers': 'cloudflare',
+};
