@@ -5,7 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
 import { ArchitectureDemo } from '../components/ArchitectureDemo';
 import { EngineeringMap, marks } from '../components/EngineeringMap';
-import { DeveloperStudio } from '../components/DeveloperStudio';
+import { HeroArtwork } from '../components/HeroArtwork';
+import { HERO_VARIANT } from '../content/hero';
 import { WorkflowExhibit } from '../components/WorkflowExhibit';
 import { ThemeToggle } from '../components/ThemeToggle';
 import '../styles/exhibition.css';
@@ -84,8 +85,10 @@ export function PortfolioPage() {
       gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
       const hero = root.current?.querySelector<HTMLElement>('.hero');
       if (hero) {
-        const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-        scene.to('.hero-line:last-child b', { xPercent: 5 }, 0);
+        if (HERO_VARIANT === 'laptop') {
+          const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+          scene.to('.hero-line:last-child b', { xPercent: 5 }, 0);
+        }
         gsap.from('.hero-line b', { yPercent: 102, stagger: 0.08, duration: 0.68, ease: 'power3.out', clearProps: 'transform' });
       }
       gsap.utils.toArray<HTMLElement>('[data-project-feature]').forEach((feature, index) => {
@@ -146,7 +149,7 @@ export function PortfolioPage() {
       <div className="reading-progress" aria-hidden="true"><span /></div>
 
       <main id="main">
-        <section className="hero" id="top" aria-labelledby="hero-title">
+        <section className={`hero${HERO_VARIANT === 'boxing' ? ' hero-boxing' : ''}`} id="top" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="hero-role reveal">{profile.role}</p>
             <h1 id="hero-title" className="exhibit-name" aria-label={profile.name}><span className="hero-line"><b>Pruthviraj</b></span><span className="hero-line"><b>Gavhane</b></span></h1>
@@ -162,7 +165,7 @@ export function PortfolioPage() {
               <a href={profile.links.medium} target="_blank" rel="noreferrer">Medium</a>
             </div>
           </div>
-          <DeveloperStudio />
+          <HeroArtwork />
           <div className="hero-footnote reveal"><span>Based in Pune, India</span><a href="#work">Selected work ↓</a></div>
         </section>
 

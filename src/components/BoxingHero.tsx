@@ -1,0 +1,45 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type { BoxingScene } from '../animations/boxingScene';
+import './BoxingHero.css';
+gsap.registerPlugin(ScrollTrigger);
+const phrases=['Discipline. Focus. Growth.','Building intelligent software.','Turning ideas into products.','Learning through challenges.','Creating useful technology.','Always improving.'];
+export default function BoxingHero(){
+ const host=useRef<HTMLDivElement>(null),label=useRef<HTMLSpanElement>(null),bar=useRef<HTMLSpanElement>(null);
+ useEffect(()=>{
+  const element=host.current;if(!element)return;
+  const hero=element.closest<HTMLElement>('.hero');if(!hero)return;
+  let disposed=false,scene:BoxingScene|undefined;const media=gsap.matchMedia();
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  // Reduced motion keeps a real rendered pose and does not download the model.
+  if(reduced.matches)return;
+  const update=(p:number,name:string)=>{
+   if(label.current)label.current.textContent=name;
+   if(bar.current)bar.current.style.transform=`scaleX(${p})`;
+   const phrase=hero.querySelector<HTMLElement>('[data-boxing-phrase]');
+   if(phrase){const phase=p*(phrases.length-1),index=Math.floor(phase),text=phrases[index];phrase.textContent=text.slice(0,Math.max(1,Math.ceil((phase-index)*text.length*2)))||text; if(p<.02||p===1)phrase.textContent=phrases[p===1?phrases.length-1:0];}
+  };
+  void import('../animations/boxingScene.js').then(async({createCinematic})=>{
+   const instance=await createCinematic(element,`${import.meta.env.BASE_URL}boxing/fighter.glb`,{onProgress:update});
+   if(disposed){instance.dispose();return;}scene=instance;
+   media.add({desktop:'(min-width: 681px)',mobile:'(max-width: 680px)',motion:'(prefers-reduced-motion: no-preference)'},context=>{
+    if(!context.conditions?.motion){instance.setProgress(0);return;}
+    const desktop=!!context.conditions.desktop;
+    const mobileExhibit=element.parentElement||element;
+    const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,pinSpacing:true,trigger:desktop?hero:mobileExhibit,pin:desktop?hero:mobileExhibit,start:desktop?'top 82px':'top 76px',end:()=>`+=${innerHeight*(desktop?5.5:2.6)}`,invalidateOnRefresh:true,anticipatePin:1,
+     onUpdate:self=>instance.setProgress(self.progress),onRefresh:self=>{element.dataset.scrollStart=String(self.start);element.dataset.scrollEnd=String(self.end);instance.setProgress(self.progress);}});
+    return()=>trigger.kill();
+   });ScrollTrigger.sort();ScrollTrigger.refresh();
+  }).catch(()=>{element.dataset.failed='true';if(label.current)label.current.textContent='Discipline. Focus. Growth.';});
+  return()=>{disposed=true;media.revert();scene?.dispose();};
+ },[]);
+ return <div className="boxing-exhibit">
+  <div ref={host} className="boxing-stage" role="img" aria-label="Kickboxer performing a scroll-controlled sequence of punches, defence and kicks">
+   <img className="boxing-poster" src={`${import.meta.env.BASE_URL}boxing/poster.webp`} width="768" height="434" alt="Athletic boxer wearing red gloves and black protective headgear" />
+  </div>
+  <div className="boxing-caption"><span>Discipline in motion</span><span ref={label}>Scroll to explore</span></div>
+  <div className="boxing-progress" aria-hidden="true"><span ref={bar}/></div>
+  <div className="boxing-actions"><a href="#work">Skip to projects ↓</a><a href={`${import.meta.env.BASE_URL}boxing/ATTRIBUTION.txt`}>Asset credits</a></div>
+ </div>;
+}
