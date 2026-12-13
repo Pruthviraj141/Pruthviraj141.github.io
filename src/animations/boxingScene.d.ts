@@ -5,6 +5,7 @@ export interface BoxingScene {
  skipSound(): void;
  signatureProgress: number;
  segments: {start:number;end:number;label:string}[];
+ impacts: {id:number;progress:number;kind:'punch'|'kick';rank:number;level:string}[];
  capture(): string;
  dispose(): void;
 }

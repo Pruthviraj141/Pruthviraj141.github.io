@@ -19,11 +19,15 @@ export function createBoxingSound(baseUrl){
   active.add(source);source.start(context.currentTime,offset);
  }
  function sound(event,kind){
-  const kick=event.bone?.name?.includes('Foot'),signature=event.level==='signature';
+  const kick=event.kind==='kick',signature=event.screenBreak;
   if(kind==='whoosh'){play(kick?'whoosh8':'whoosh3',event,kick?.22:.14);return;}
   const punch=kick?['kick7','kick8'][event.id%2]:['punch13','punch12','punch5'][event.id%3];
-  play(punch,event,kick?.56:signature?.65:event.level==='power'?.49:.31);
-  if(signature){play('mirror',event,.52);play('glassburst',event,.34);play('debris',event,.25,.15);}
+  play(punch,event,kick?.56:signature?.52+event.rank*.035:event.level==='power'?.49:.31);
+  if(signature){
+   play('mirror',event,.24+event.rank*.07);
+   play('glassburst',event,.13+event.rank*.055);
+   if(event.rank>=2)play('debris',event,.09+event.rank*.04,.15);
+  }
   else if(event.level==='power')play('glassburst',event,.24,.12);
   else play('mirror',event,.105,.06);
  }

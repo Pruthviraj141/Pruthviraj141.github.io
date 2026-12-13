@@ -48,7 +48,7 @@ export default function BoxingHero(){
     if(!context.conditions?.motion){instance.setProgress(0);return;}
     const desktop=!!context.conditions.desktop;
     const mobileExhibit=element.parentElement||element;
-    const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,pinSpacing:true,trigger:desktop?hero:mobileExhibit,pin:desktop?hero:mobileExhibit,start:desktop?'top 82px':'top 76px',end:()=>`+=${innerHeight*(desktop?12.2:5.8)}`,invalidateOnRefresh:true,anticipatePin:1,
+    const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,pinSpacing:true,trigger:desktop?hero:mobileExhibit,pin:desktop?hero:mobileExhibit,start:desktop?'top 82px':'top 76px',end:()=>`+=${innerHeight*(desktop?7.6:4.1)}`,invalidateOnRefresh:true,anticipatePin:1,
      onUpdate:self=>instance.setProgress(self.progress),onRefresh:self=>{element.dataset.scrollStart=String(self.start);element.dataset.scrollEnd=String(self.end);instance.setProgress(self.progress);}});
     return()=>trigger.kill();
    });ScrollTrigger.sort();ScrollTrigger.refresh();
