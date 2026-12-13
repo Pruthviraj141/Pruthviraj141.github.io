@@ -56,7 +56,9 @@ export function EngineeringMap({ toolkit, projects, labProjects }: Props) {
         <div className="toolkit-tech-list">
           {layer.technologies.map((name) => {
             const mark = marks[name];
-            return <button className="technology-control" type="button" aria-pressed={technology === name} onClick={() => setTechnology(technology === name ? null : name)} key={name}>{mark && <img src={'./marks/' + mark + '.svg'} width="23" height="23" alt="" loading="lazy" />}<span>{name}</span></button>;
+            const image = mark && markSrc(mark);
+            const isWideMark = name === 'ChromaDB';
+            return <button className="technology-control" type="button" aria-pressed={technology === name} onClick={() => setTechnology(technology === name ? null : name)} key={name}>{image && <img className={isWideMark ? 'technology-mark-wide' : undefined} src={image} width={isWideMark ? 34 : 23} height={23} alt="" loading="lazy" />}<span>{name}</span></button>;
           })}
         </div>
         <div className="toolkit-projects">
@@ -82,4 +84,9 @@ export const marks: Record<string, string> = {
   Hono: 'hono', Supabase: 'supabase', SQLite: 'sqlite', Docker: 'docker',
   Git: 'git', GitHub: 'github', Linux: 'linux', MySQL: 'mysql', Capacitor: 'capacitor',
   'Hugging Face': 'huggingface', 'scikit-learn': 'scikitlearn', 'Cloudflare Workers': 'cloudflare',
+  SQL: 'sql', DSA: 'dsa', OOP: 'oop', DBMS: 'dbms', RAG: 'rag',
+  'Sentence Transformers': 'sentence-transformers', 'REST APIs': 'rest-api',
+  'Telegram bots': 'telegram', ChromaDB: 'chroma', WebSockets: 'websockets',
 };
+
+export const markSrc = (mark: string) => `./marks/${mark}${mark === 'chroma' ? '.png' : '.svg'}`;

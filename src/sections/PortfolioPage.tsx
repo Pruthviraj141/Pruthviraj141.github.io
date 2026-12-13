@@ -4,7 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
 import { ArchitectureDemo } from '../components/ArchitectureDemo';
-import { EngineeringMap, marks } from '../components/EngineeringMap';
+import { EngineeringMap, markSrc, marks } from '../components/EngineeringMap';
 import { HeroArtwork } from '../components/HeroArtwork';
 import { HERO_VARIANT } from '../content/hero';
 import { WorkflowExhibit } from '../components/WorkflowExhibit';
@@ -277,7 +277,7 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
           <strong>{project.metrics?.[0]?.value ?? 'Implementation'}</strong>
           <span>{project.metrics?.[0]?.note ?? project.status.replace(' · ', ' — ')}</span>
         </div>
-        <div className="project-stack">{project.stack.map((item) => <span key={item}>{marks[item]&&<img src={`./marks/${marks[item]}.svg`} width="20" height="20" loading="lazy" alt=""/>}{item}</span>)}</div>
+        <div className="project-stack">{project.stack.map((item) => <span key={item}>{marks[item]&&<img src={markSrc(marks[item])} width="20" height="20" loading="lazy" alt=""/>}{item}</span>)}</div>
         <button type="button" className="project-toggle" onClick={onToggle} aria-expanded={open} aria-controls={`${project.id}-details`}><span>{open ? 'Close case study' : 'Read case study'}</span>{open ? <Minus size={18} /> : <Plus size={18} />}</button>
         <div id={`${project.id}-details`} className={open ? 'case-study is-open' : 'case-study'} hidden={!open}>
           <div><span className="mono-label">The problem</span><p>{project.problem}</p></div>

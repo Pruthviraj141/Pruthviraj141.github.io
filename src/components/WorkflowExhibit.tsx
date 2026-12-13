@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Database, Network, Search, ShieldCheck, Bookmark, Languages, CloudUpload, ScanLine, Layers } from 'lucide-react';
 import type { Project } from '../content/portfolio';
 import './WorkflowExhibit.css';
-import { marks } from './EngineeringMap';
+import { markSrc, marks } from './EngineeringMap';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 const recognition = [
@@ -73,7 +73,7 @@ export function WorkflowExhibit({ project, expanded = false }: { project: Projec
       })}</ol>
     </div>
     <div className="workflow-explanation"><span>0{step + 1} / {stages[step].label}</span><p>{stages[step].detail}</p></div>
-    <div className="workflow-technologies">{identity.marks.map(mark => <span key={mark}>{marks[mark]&&<img src={`./marks/${marks[mark]}.svg`} width="22" height="22" alt="" loading="lazy"/>}{mark}</span>)}</div>
+    <div className="workflow-technologies">{identity.marks.map(mark => <span key={mark}>{marks[mark]&&<img src={markSrc(marks[mark])} width="22" height="22" alt="" loading="lazy"/>}{mark}</span>)}</div>
     {project.id==='blucare'&&<p className="workflow-disclaimer">Redis cache path: reuse cached results for repeat requests. Retrieval and reranking form the evidence path.</p>}
     <small className="workflow-disclaimer">Illustrated sequence · explore each stage · no live services</small>
   </div>;
