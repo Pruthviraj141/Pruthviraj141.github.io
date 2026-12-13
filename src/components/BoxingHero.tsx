@@ -6,7 +6,7 @@ import { createBoxingSound, type BoxingSound } from '../animations/boxingSound';
 import type { BoxingScene } from '../animations/boxingScene';
 import './BoxingHero.css';
 gsap.registerPlugin(ScrollTrigger);
-const phrases=['Building AI tools.','Making useful apps.','Learning by building.','Getting better each day.'];
+const phrases=['Building AI tools.','Making useful apps.','Learning by building.','Trying ideas in code.'];
 export default function BoxingHero(){
  const host=useRef<HTMLDivElement>(null),label=useRef<HTMLSpanElement>(null),bar=useRef<HTMLSpanElement>(null);
  const sceneRef=useRef<BoxingScene|null>(null),soundRef=useRef<BoxingSound|null>(null);
