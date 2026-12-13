@@ -4,13 +4,13 @@ import {createImpactGlass} from './impactGlass.js';
 
 const OVERLAP=.45;
 const moves=[
- ['male2_e8_bounce',3.5,'Guard'],['male2_e1_jableft',3.3,'Jab'],['male2_e4_crossright',2.4,'Cross'],
- ['male2_e5_hookleft',2.7,'Hook'],['male2_e7_uppercutleft',2.5,'Uppercut'],['male2_e21_duckleft',2.5,'Defence'],
+ ['male2_e8_bounce',2.6,'Guard'],['male2_e1_jableft',2.8,'Jab'],['male2_e4_crossright',2.4,'Cross'],
+ ['male2_e5_hookleft',2.6,'Hook'],['male2_e7_uppercutleft',2.5,'Uppercut'],['male2_e21_duckleft',2.1,'Defence'],
  ['male2_g2_frontkick',2.3,'Front kick'],['male2_g1_sidekickleadingleft',2.8,'Side kick'],['male2_g9_roundhouseright',2.6,'Roundhouse'],
- ['male2_extended_1',14,'Combinations',2],['male2_e8_bounce',2.4,'Reset'],
+ ['male2_extended_1',13,'Combinations',2],['male2_e8_bounce',1.8,'Reset'],
  ['male2_g4_spinningbackkick',2.7,'Spinning back kick'],['male2_g16_doublekick',3.9,'Double kick'],
  ['male2_g19_reversespincrescentleft',3.1,'Spinning crescent'],
- ['male2_e4_crossright',4.2,'Focus'],['male2_g9_roundhouseright',3.2,'Final kick'],['male2_e8_bounce',3.5,'Recover']
+ ['male2_e4_crossright',4.2,'Focus'],['male2_g9_roundhouseright',3.2,'Final kick'],['male2_e8_bounce',2.6,'Recover']
 ];
 export const PERFORMANCE_SECONDS=moves.reduce((n,m)=>n+m[1],0)-(moves.length-1)*OVERLAP;
 const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x);};
@@ -31,6 +31,16 @@ const hits={
  male2_extended_1:[[2.27,'hand_r','power'],[4.30,'hand_r','light'],[4.70,'hand_r','power'],[5.07,'hand_l','power'],[5.40,'hand_r','power'],[8.90,'hand_r','light'],[9.43,'hand_r','power'],[10.70,'hand_l','power'],[11.13,'hand_r','power'],[14.17,'foot_l','power']]
 };
 const kickLabel=label=>/kick|roundhouse|crescent/i.test(label);
+// Each entry is a deliberate camera composition for the corresponding move.
+// Distance is increased on mobile where the stage is much narrower.
+const shots=[
+ {d:3.82,a:.25,y:1.08,f:32},{d:3.55,a:.18,y:1.11,f:31},{d:3.46,a:.3,y:1.12,f:31},
+ {d:3.62,a:.39,y:1.12,f:31},{d:3.48,a:.24,y:1.16,f:31},{d:3.85,a:.33,y:1.03,f:32},
+ {d:4.25,a:.15,y:1.08,f:33},{d:4.48,a:.28,y:1.05,f:34},{d:4.42,a:.42,y:1.12,f:34},
+ {d:3.58,a:.28,y:1.12,f:32},{d:3.9,a:.23,y:1.08,f:32},
+ {d:4.5,a:.4,y:1.12,f:34},{d:4.45,a:.18,y:1.1,f:34},{d:4.48,a:.36,y:1.14,f:34},
+ {d:2.42,a:.12,y:1.22,f:33},{d:4.48,a:.35,y:1.1,f:34},{d:3.88,a:.22,y:1.08,f:32}
+];
 
 export async function createCinematic(host,url,{onProgress=()=>{},capture=false}={}){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:capture});
@@ -63,22 +73,31 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
   s.offset.copy(last).sub(a);s.offset.y=0;const end=sample?new T.Vector3().fromArray(sample.evaluate(Math.min(s.clip.duration-.001,s.trim+s.length*s.rate))):new T.Vector3();last.copy(end).add(s.offset);}
  const hands=['LeftHand','RightHand'].map(n=>fighter.getObjectByName(n));
  const feet=['LeftFoot','RightFoot'].map(n=>fighter.getObjectByName(n));
+ const contactNodes={hand_l:fighter.getObjectByName('Equipment0'),hand_r:fighter.getObjectByName('Equipment1'),foot_l:fighter.getObjectByName('LeftToeBase'),foot_r:fighter.getObjectByName('RightToeBase')};
  const bones={hand_l:hands[0],hand_r:hands[1],foot_l:feet[0],foot_r:feet[1]};
  const impacts=[];
  for(const s of segments)for(const [sourceTime,bone,level] of hits[s.id]||[]){
   const time=s.start+(sourceTime-s.trim)/s.rate;if(sourceTime<s.trim||time>s.end-.12)continue;
-  const strength=s.label==='Focus'||s.label==='Final kick'?'signature':level;
-  impacts.push({id:impacts.length,time,bone:bones[bone],level:strength,life:strength==='signature'?2.5:strength==='power'?1.2:.75,localX:.5,localY:.5});
+  const strength=s.label==='Focus'?'signature':level;
+  impacts.push({id:impacts.length,time,bone:bones[bone],contact:contactNodes[bone]||bones[bone],isGlove:bone.startsWith('hand'),level:strength,life:strength==='signature'?1.9:strength==='power'?1.2:.75,localX:.5,localY:.5});
  }
  const signature=segments.find(s=>s.label==='Focus');
  const signatureTime=impacts.find(e=>e.time>=signature.start&&e.time<signature.end)?.time||signature.start+1;
- const scrollIntervals=segments.map((s,i)=>{
-  const start=s.start,end=segments[i+1]?.start??duration;
-  const weight=s.label==='Focus'?1.85:kickLabel(s.label)?1.4:s.label==='Combinations'?1.25:1;
-  return {start,end,units:(end-start)*weight};
- });
- const totalUnits=scrollIntervals.reduce((n,s)=>n+s.units,0);
- function scrollTime(p){let remaining=p*totalUnits;for(const s of scrollIntervals){if(remaining<=s.units)return s.start+(s.end-s.start)*remaining/s.units;remaining-=s.units;}return duration;}
+ // Integrate a smooth density curve. Contact frames receive more scroll space,
+ // so the motion naturally slows at impact while remaining fully reversible.
+ const scrollSamples=[{time:0,units:0}];let units=0;
+ for(let time=.05;time<duration+.05;time+=.05){
+  const next=Math.min(time,duration),mid=(scrollSamples.at(-1).time+next)*.5;
+  const s=segments.findLast(s=>mid>=s.start)||segments[0];
+  const base=s.label==='Focus'?1.55:kickLabel(s.label)?1.25:s.label==='Combinations'?1.18:1;
+  const emphasis=impacts.reduce((n,e)=>Math.max(n,Math.exp(-(((mid-e.time)/.24)**2))*(e.level==='signature'?2.9:1.75)),0);
+  units+=(next-scrollSamples.at(-1).time)*base*(1+emphasis);
+  scrollSamples.push({time:next,units});if(next===duration)break;
+ }
+ const totalUnits=units;
+ function lookup(value,key,other){let lo=0,hi=scrollSamples.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(scrollSamples[mid][key]<value)lo=mid;else hi=mid;}const a=scrollSamples[lo],b=scrollSamples[hi];return a[other]+(b[other]-a[other])*T.MathUtils.clamp((value-a[key])/(b[key]-a[key]||1),0,1);}
+ const scrollTime=p=>lookup(T.MathUtils.clamp(p,0,1)*totalUnits,'units','time');
+ const scrollProgress=time=>lookup(time,'time','units')/totalUnits;
  const trails=[0,1].map(()=>{const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(12*3),3));
   const material=new T.LineBasicMaterial({color:0xb7936b,transparent:true,opacity:0,depthWrite:false});const line=new T.Line(geometry,material);scene.add(line);return line;});
  const particles=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xe1c59c,size:.022,transparent:true,opacity:0,depthWrite:false}));
@@ -86,7 +105,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
  const electrical=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xe9ceb0,transparent:true,opacity:0,depthWrite:false}));
  electrical.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(36*3),3));scene.add(electrical);
  const glass=createImpactGlass();
- const vector=new T.Vector3(),target=new T.Vector3();let progress=0,visible=true,disposed=false;
+ const vector=new T.Vector3(),target=new T.Vector3(),direction=new T.Vector3(),box3=new T.Box3();let progress=0,visible=true,disposed=false,sound=null,previousTime=0;
  function evaluate(time){
   let sum=0;const active=[];
   for(const s of segments){s.action.enabled=false;s.action.setEffectiveWeight(0);if(time>=s.start&&time<=s.end){let weight=smooth((time-s.start)/OVERLAP)*smooth((s.end-time)/OVERLAP);if(time<.001||time>duration-.001)weight=1;active.push([s,weight]);sum+=weight;}}
@@ -96,19 +115,24 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
  }
  function poseCamera(time,segment,impact=0){
   root.getWorldPosition(target);
-  const anticipation=smooth((time-(signatureTime-1.2))/1.2)*(1-smooth((time-(signatureTime+.35))/1.5));
-  const wide=kickLabel(segment?.label||'')?1:0;
-  const angle=.27+Math.sin(time*.12)*.16;
-  const distance=(innerWidth<681?5.25:4.55)+wide*.55-anticipation*2.15;
-  camera.position.set(target.x+Math.sin(angle)*distance,target.y+1.23+anticipation*.14,target.z+Math.cos(angle)*distance);
-  if(impact>.02){camera.position.x+=Math.sin(time*145)*impact*.013;camera.position.y+=Math.cos(time*128)*impact*.007;}
-  camera.lookAt(target.x,target.y+1.0+anticipation*.2,target.z);camera.updateMatrixWorld();
+  const i=Math.max(0,segments.indexOf(segment)),s=segments[i],local=T.MathUtils.clamp((time-s.start)/(s.length||1),0,1);
+  const transition=i?smooth((time-s.start)/.72):1,from=shots[Math.max(0,i-1)],to=shots[i];
+  const mix=field=>T.MathUtils.lerp(from[field],to[field],transition);
+  const focus=s.label==='Focus'?smooth((time-s.start)/1.1)*(1-smooth((time-signatureTime-.18)/.8)):0;
+  const mobile=innerWidth<681,angle=mix('a')+Math.sin(local*Math.PI)*.035;
+  const distance=mix('d')+(mobile?(s.label==='Focus'?.72:kickLabel(s.label)?.66:.54):0)-focus*.16-Math.sin(local*Math.PI)*.12;
+  camera.fov=mix('f')+(mobile?2:0);camera.updateProjectionMatrix();
+  camera.position.set(target.x+Math.sin(angle)*distance,target.y+1.2+focus*.08,target.z+Math.cos(angle)*distance);
+  if(impact>.02){camera.position.x+=Math.sin(time*117)*impact*.011;camera.position.y+=Math.sin(time*91)*impact*.006;}
+  camera.lookAt(target.x,target.y+mix('y')+focus*.06,target.z);camera.updateMatrixWorld();
   key.position.set(target.x+2,target.y+4,target.z+3);key.target.position.set(target.x,target.y+1,target.z);
   rim.target.position.copy(key.target.position);rim.position.set(target.x-3,target.y+2,target.z-3);
  }
  function reprojectImpacts(){
   for(const e of impacts){const segment=evaluate(e.time);poseCamera(e.time,segment);
-   e.bone.getWorldPosition(vector);vector.project(camera);e.localX=T.MathUtils.clamp(vector.x*.5+.5,-.3,1.3);e.localY=T.MathUtils.clamp(-vector.y*.5+.5,-.3,1.3);}
+   if(e.isGlove){box3.setFromObject(e.contact);box3.getCenter(vector);camera.getWorldDirection(direction);vector.addScaledVector(direction,-.07);}
+   else e.contact.getWorldPosition(vector);
+   vector.project(camera);e.localX=T.MathUtils.clamp(vector.x*.5+.5,-.2,1.2);e.localY=T.MathUtils.clamp(-vector.y*.5+.5,-.2,1.2);}
  }
  function render(p=progress){
   progress=T.MathUtils.clamp(p,0,1);if(disposed)return;
@@ -116,6 +140,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
   // moves the pinned stage. Check the current bounds before skipping a pose.
   if(!visible){const bounds=host.getBoundingClientRect();if(bounds.bottom<=0||bounds.top>=innerHeight)return;visible=true;}
   const time=scrollTime(progress),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sound?.sample(previousTime,time,impacts);previousTime=time;
   let nearest=null,impact=0,energy=0;
   for(const e of impacts){const strength=pulse(time,e.time,e.level==='signature'?.27:.13);
    if(strength>impact){impact=strength;nearest=e;}if(e.level!=='light')energy=Math.max(energy,pulse(time,e.time,.45));}
@@ -125,7 +150,9 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
    for(let h=0;h<2;h++){(nearest?.bone===feet[1]?feet[1]:hands[h]).getWorldPosition(vector);trails[h].geometry.attributes.position.setXYZ(i,vector.x,vector.y,vector.z);}
   }
   for(const trail of trails){trail.geometry.attributes.position.needsUpdate=true;trail.material.opacity=energy*.5;}
-  const segment=evaluate(time);poseCamera(time,segment,impact);
+  const segment=evaluate(time);
+  const impulse=impacts.reduce((n,e)=>{const age=time-e.time;return age>=0?Math.max(n,Math.exp(-age*11)*Math.sin(age*56)):n;},0);
+  poseCamera(time,segment,reduced?0:impulse);
   const dark=document.documentElement.dataset.theme==='dark';ambient.intensity=dark?1.1:2.1;key.intensity=(dark?3:2.7)+impact*.55;rim.intensity=(dark?4:2)+energy*.7;
   const contact=nearest?.bone||hands[1];contact.getWorldPosition(vector);
   const age=nearest?Math.max(0,time-nearest.time):0;
@@ -136,15 +163,15 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
   for(let i=0;i<36;i++){const branch=Math.floor(i/6),step=Math.floor((i%6+1)/2),a=branch*Math.PI/3,r=.12+step*.055;ea.setXYZ(i,vector.x+Math.cos(a)*r,vector.y+Math.sin(a)*r,vector.z+((step%2)*2-1)*.025);}
   ea.needsUpdate=true;electrical.material.opacity=energy*.35;
   const box=host.getBoundingClientRect();glass.render(impacts,time,e=>[box.left+e.localX*box.width,box.top+e.localY*box.height],!reduced);
-  renderer.render(scene,camera);host.dataset.progress=String(progress);host.dataset.ready='true';
+  renderer.render(scene,camera);host.dataset.progress=String(progress);host.dataset.motionTime=String(time);host.dataset.ready='true';
   onProgress(progress,segment?.label||'Guard');
  }
  const resize=()=>{const r=host.getBoundingClientRect();renderer.setSize(r.width,Math.max(1,r.height));camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();glass.resize();reprojectImpacts();render();};
  const observer=new ResizeObserver(resize);observer.observe(host);
- const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)render();else glass.render([],0,()=>[0,0],false);});intersection.observe(host);
+ const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)render();else{glass.render([],0,()=>[0,0],false);sound?.silence();}});intersection.observe(host);
  const theme=new MutationObserver(()=>render());theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  resize();render(0);
- return {setProgress:render,segments:segments.map(({start,end,label})=>({start:start/duration,end:end/duration,label})),signatureProgress:signatureTime/duration,
+ return {setProgress:render,setSound(engine){sound=engine;engine?.sync(previousTime,impacts);},skipSound(){sound?.skip();},segments:segments.map(({start,end,label})=>({start:scrollProgress(start),end:scrollProgress(end),label})),signatureProgress:scrollProgress(signatureTime),
   capture:(type='image/png')=>renderer.domElement.toDataURL(type,.85),
   dispose(){disposed=true;observer.disconnect();intersection.disconnect();theme.disconnect();glass.dispose();mixer.stopAllAction();mixer.uncacheRoot(fighter);scene.traverse(o=>{o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}});renderer.dispose();renderer.domElement.remove();}
  };

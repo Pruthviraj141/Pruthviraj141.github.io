@@ -4,7 +4,7 @@
 .boxing-glass-layer{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;color:#5b443e;contain:paint}
 .boxing-glass-layer svg{display:block}
 .boxing-glass-layer path{stroke:currentColor;stroke-opacity:.8}
-.boxing-glass-layer polygon{fill:currentColor;fill-opacity:.09;stroke:currentColor;stroke-opacity:.7;stroke-width:.7}
+.boxing-glass-layer polygon{fill:currentColor;fill-opacity:.14;stroke:currentColor;stroke-opacity:.65;stroke-width:.8}
 [data-theme=dark] .boxing-glass-layer{color:#e0d4c4}
 .boxing-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .boxing-stage[data-ready=true] .boxing-poster{visibility:hidden}
@@ -13,8 +13,11 @@
 .boxing-progress{height:1px;background:var(--line);overflow:hidden}
 .boxing-progress span{display:block;height:100%;background:var(--burgundy);transform:scaleX(0);transform-origin:left}
 .boxing-actions a{display:flex;align-items:center;min-height:44px;text-underline-offset:4px}
+.boxing-sound{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:0 .55rem;border:1px solid var(--line);background:transparent;color:var(--ink-muted);font:inherit;letter-spacing:inherit;cursor:pointer;white-space:nowrap}
+.boxing-sound:hover,.boxing-sound[aria-pressed=true]{color:var(--burgundy);border-color:var(--burgundy)}
+.boxing-sound:focus-visible{outline:2px solid var(--burgundy);outline-offset:3px}
 .hero-art-loading{min-height:400px}
 .site-shell .hero.hero-boxing{min-height:calc(100svh - 100px);padding-top:1.5rem;padding-bottom:1rem;gap:1rem clamp(1rem,3vw,4rem)}
 .hero-boxing .exhibit-name{font-size:clamp(4rem,6.8vw,6.5rem)}
 @media(max-width:680px){.site-shell .hero.hero-boxing{display:flex;flex-direction:column;align-items:stretch;padding-top:2rem;gap:.7rem;min-height:0}.hero-boxing .exhibit-name{font-size:clamp(3.5rem,14vw,5.5rem)}.boxing-stage{height:calc(100svh - 230px);min-height:360px;max-height:600px}.boxing-exhibit{width:100%;margin-top:.4rem;align-self:stretch;background:var(--page-bg)}.boxing-caption,.boxing-actions{font-size:.58rem}.boxing-actions{padding-bottom:env(safe-area-inset-bottom)}.hero-boxing .hero-footnote{margin-top:0}.boxing-stage canvas{touch-action:pan-y}}
-@media(prefers-reduced-motion:reduce){.boxing-stage{height:400px}.boxing-progress{display:none}}
+@media(prefers-reduced-motion:reduce){.boxing-stage{height:400px}.boxing-progress,.boxing-sound{display:none}}

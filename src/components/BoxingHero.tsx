@@ -1,14 +1,27 @@
-import { useEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Volume2, VolumeX } from 'lucide-react';
+import { createBoxingSound, type BoxingSound } from '../animations/boxingSound';
 import type { BoxingScene } from '../animations/boxingScene';
 import './BoxingHero.css';
 gsap.registerPlugin(ScrollTrigger);
 const phrases=['Discipline. Focus. Growth.','Building intelligent software.','Turning ideas into products.','Learning through challenges.','Creating useful technology.','Always improving.'];
 export default function BoxingHero(){
  const host=useRef<HTMLDivElement>(null),label=useRef<HTMLSpanElement>(null),bar=useRef<HTMLSpanElement>(null);
+ const sceneRef=useRef<BoxingScene|null>(null),soundRef=useRef<BoxingSound|null>(null);
+ const [soundOn,setSoundOn]=useState(false);
+ const toggleSound=async()=>{
+  if(soundOn){soundRef.current?.mute();setSoundOn(false);return;}
+  try{
+   const sound=soundRef.current||createBoxingSound(`${import.meta.env.BASE_URL}boxing/audio/`);
+   soundRef.current=sound;sceneRef.current?.setSound(sound);
+   if(await sound.enable())setSoundOn(true);
+  }catch(error){if(host.current)host.current.dataset.soundError=String(error);soundRef.current?.mute();setSoundOn(false);}
+ };
  const skipToProjects=(event:MouseEvent<HTMLAnchorElement>)=>{
   event.preventDefault();
+  sceneRef.current?.skipSound();
   const work=document.getElementById('work');if(!work)return;
   const header=document.querySelector<HTMLElement>('.site-header');
   const offset=(header?.getBoundingClientRect().height||0)+16;
@@ -30,17 +43,17 @@ export default function BoxingHero(){
   };
   void import('../animations/boxingScene.js').then(async({createCinematic})=>{
    const instance=await createCinematic(element,`${import.meta.env.BASE_URL}boxing/fighter.glb`,{onProgress:update});
-   if(disposed){instance.dispose();return;}scene=instance;
+   if(disposed){instance.dispose();return;}scene=instance;sceneRef.current=instance;if(soundRef.current)instance.setSound(soundRef.current);
    media.add({desktop:'(min-width: 681px)',mobile:'(max-width: 680px)',motion:'(prefers-reduced-motion: no-preference)'},context=>{
     if(!context.conditions?.motion){instance.setProgress(0);return;}
     const desktop=!!context.conditions.desktop;
     const mobileExhibit=element.parentElement||element;
-    const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,pinSpacing:true,trigger:desktop?hero:mobileExhibit,pin:desktop?hero:mobileExhibit,start:desktop?'top 82px':'top 76px',end:()=>`+=${innerHeight*(desktop?8.8:4.2)}`,invalidateOnRefresh:true,anticipatePin:1,
+    const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,pinSpacing:true,trigger:desktop?hero:mobileExhibit,pin:desktop?hero:mobileExhibit,start:desktop?'top 82px':'top 76px',end:()=>`+=${innerHeight*(desktop?12.2:5.8)}`,invalidateOnRefresh:true,anticipatePin:1,
      onUpdate:self=>instance.setProgress(self.progress),onRefresh:self=>{element.dataset.scrollStart=String(self.start);element.dataset.scrollEnd=String(self.end);instance.setProgress(self.progress);}});
     return()=>trigger.kill();
    });ScrollTrigger.sort();ScrollTrigger.refresh();
   }).catch(()=>{element.dataset.failed='true';if(label.current)label.current.textContent='Discipline. Focus. Growth.';});
-  return()=>{disposed=true;media.revert();scene?.dispose();};
+  return()=>{disposed=true;media.revert();scene?.dispose();sceneRef.current=null;soundRef.current?.dispose();soundRef.current=null;};
  },[]);
  return <div className="boxing-exhibit">
   <div ref={host} className="boxing-stage" role="img" aria-label="Kickboxer performing a scroll-controlled sequence of punches, defence and kicks">
@@ -48,6 +61,6 @@ export default function BoxingHero(){
   </div>
   <div className="boxing-caption"><span>Discipline in motion</span><span ref={label}>Scroll to explore</span></div>
   <div className="boxing-progress" aria-hidden="true"><span ref={bar}/></div>
-  <div className="boxing-actions"><a href="#work" onClick={skipToProjects}>Skip to projects ↓</a><a href={`${import.meta.env.BASE_URL}boxing/ATTRIBUTION.txt`}>Asset credits</a></div>
+  <div className="boxing-actions"><a href="#work" onClick={skipToProjects}>Skip to projects ↓</a><button className="boxing-sound" type="button" aria-label={soundOn?'Sound On — mute boxing effects':'Sound Off — enable boxing effects'} aria-pressed={soundOn} onClick={toggleSound}>{soundOn?<Volume2 size={14} aria-hidden="true"/>:<VolumeX size={14} aria-hidden="true"/>}<span>Sound {soundOn?'On':'Off'}</span></button><a href={`${import.meta.env.BASE_URL}boxing/ATTRIBUTION.txt`}>Asset credits</a></div>
  </div>;
 }

@@ -14,3 +14,17 @@ transferred hip motion and adjusted support-foot height; baked, trimmed,
 blended, retimed and choreographed for this portfolio. Meshes simplified,
 textures resized/compressed, equipment fitted. The headgear was removed.
 Only the boxer and equipment artwork are included; no KinemIQ mannequin mesh.
+
+Sound effects: Joseph SARDIN / BigSoundBank (LaSonotheque), CC0 1.0.
+Punch #13: https://bigsoundbank.com/punch-13-s2468.html
+Punch #12: https://bigsoundbank.com/punch-12-s2467.html
+Punch #5: https://bigsoundbank.com/punch-5-s2460.html
+Punch #7 (kick layer): https://bigsoundbank.com/punch-7-s2462.html
+Punch #8 (kick layer): https://bigsoundbank.com/punch-8-s2463.html
+Whoosh #3: https://bigsoundbank.com/whoosh-3-s1795.html
+Whoosh #8: https://bigsoundbank.com/whoosh-8-s1801.html
+Glass Burst: https://bigsoundbank.com/glass-burst-s0148.html
+A Mirror Explodes: https://bigsoundbank.com/mirror-explodes-s0387.html
+Broken glass: https://bigsoundbank.com/broken-glass-s0771.html
+The sound files were trimmed, equalised, peak-limited, downsampled and
+compressed for this website. CC0 permits public use and redistribution.
