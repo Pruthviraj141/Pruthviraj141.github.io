@@ -9,6 +9,7 @@ import { HeroArtwork } from '../components/HeroArtwork';
 import { HERO_VARIANT } from '../content/hero';
 import { WorkflowExhibit } from '../components/WorkflowExhibit';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { MediumIcon } from '../components/MediumIcon';
 import '../styles/exhibition.css';
 import '../styles/refinements.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
@@ -162,7 +163,7 @@ export function PortfolioPage() {
             <div className="hero-links reveal" aria-label="Professional profiles">
               <a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
               <a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a>
-              <a href={profile.links.medium} target="_blank" rel="noreferrer">Medium</a>
+              <a href={profile.links.medium} target="_blank" rel="noreferrer"><MediumIcon width={16} height={16} /> Medium</a>
             </div>
           </div>
           <HeroArtwork />
@@ -232,9 +233,9 @@ export function PortfolioPage() {
         </section>
 
         <section className="section journal-section" id="writing" aria-labelledby="writing-title">
-          <div className="journal-lead" data-scroll-reveal><p className="section-label">Writing</p><h2 id="writing-title">Blogs</h2><p>Notes on projects and things I’m learning.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer">Read all posts <ArrowUpRight size={16} /></a></div>
+          <div className="journal-lead" data-scroll-reveal><p className="section-label">Writing</p><h2 id="writing-title">Blogs</h2><p>Notes on projects and things I’m learning.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer"><MediumIcon width={16} height={16} /> Read all posts <ArrowUpRight size={16} /></a></div>
           <div className="article-list">
-            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal><span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small>{article.kind} · {article.date}</small><h3>{article.title}</h3></span><ArrowUpRight size={18} /></a>)}
+            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal><span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small><MediumIcon className="social-brand-icon" width={13} height={13} /> Medium · {article.kind} · {article.date}</small><h3>{article.title}</h3></span><ArrowUpRight size={18} /></a>)}
           </div>
         </section>
 
@@ -254,7 +255,7 @@ export function PortfolioPage() {
         </section>
       </main>
 
-      <footer className="site-footer"><a className="wordmark" href="#top">Pruthviraj <span>Gavhane</span></a><p>AI & Software Engineer · Pune, India</p><div><a href={profile.links.github} target="_blank" rel="noreferrer">GitHub</a><a href={profile.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a><a href={profile.links.medium} target="_blank" rel="noreferrer">Medium</a></div></footer>
+      <footer className="site-footer"><a className="wordmark" href="#top">Pruthviraj <span>Gavhane</span></a><p>AI & Software Engineer · Pune, India</p><div><a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={14} /> GitHub</a><a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={14} /> LinkedIn</a><a href={profile.links.medium} target="_blank" rel="noreferrer"><MediumIcon width={14} height={14} /> Medium</a></div></footer>
     </div>
   );
 }
