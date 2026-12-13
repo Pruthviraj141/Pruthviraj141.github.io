@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { BoxingScene } from '../animations/boxingScene';
@@ -7,6 +7,14 @@ gsap.registerPlugin(ScrollTrigger);
 const phrases=['Discipline. Focus. Growth.','Building intelligent software.','Turning ideas into products.','Learning through challenges.','Creating useful technology.','Always improving.'];
 export default function BoxingHero(){
  const host=useRef<HTMLDivElement>(null),label=useRef<HTMLSpanElement>(null),bar=useRef<HTMLSpanElement>(null);
+ const skipToProjects=(event:MouseEvent<HTMLAnchorElement>)=>{
+  event.preventDefault();
+  const work=document.getElementById('work');if(!work)return;
+  const header=document.querySelector<HTMLElement>('.site-header');
+  const offset=(header?.getBoundingClientRect().height||0)+16;
+  const top=work.getBoundingClientRect().top+window.scrollY-offset;
+  window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ };
  useEffect(()=>{
   const element=host.current;if(!element)return;
   const hero=element.closest<HTMLElement>('.hero');if(!hero)return;
@@ -27,7 +35,7 @@ export default function BoxingHero(){
     if(!context.conditions?.motion){instance.setProgress(0);return;}
     const desktop=!!context.conditions.desktop;
     const mobileExhibit=element.parentElement||element;
-    const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,pinSpacing:true,trigger:desktop?hero:mobileExhibit,pin:desktop?hero:mobileExhibit,start:desktop?'top 82px':'top 76px',end:()=>`+=${innerHeight*(desktop?5.5:2.6)}`,invalidateOnRefresh:true,anticipatePin:1,
+    const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,pinSpacing:true,trigger:desktop?hero:mobileExhibit,pin:desktop?hero:mobileExhibit,start:desktop?'top 82px':'top 76px',end:()=>`+=${innerHeight*(desktop?8.8:4.2)}`,invalidateOnRefresh:true,anticipatePin:1,
      onUpdate:self=>instance.setProgress(self.progress),onRefresh:self=>{element.dataset.scrollStart=String(self.start);element.dataset.scrollEnd=String(self.end);instance.setProgress(self.progress);}});
     return()=>trigger.kill();
    });ScrollTrigger.sort();ScrollTrigger.refresh();
@@ -36,10 +44,10 @@ export default function BoxingHero(){
  },[]);
  return <div className="boxing-exhibit">
   <div ref={host} className="boxing-stage" role="img" aria-label="Kickboxer performing a scroll-controlled sequence of punches, defence and kicks">
-   <img className="boxing-poster" src={`${import.meta.env.BASE_URL}boxing/poster.webp`} width="768" height="434" alt="Athletic boxer wearing red gloves and black protective headgear" />
+   <img className="boxing-poster" src={`${import.meta.env.BASE_URL}boxing/poster.webp`} width="945" height="715" alt="Athletic boxer wearing red gloves and burgundy trunks" />
   </div>
   <div className="boxing-caption"><span>Discipline in motion</span><span ref={label}>Scroll to explore</span></div>
   <div className="boxing-progress" aria-hidden="true"><span ref={bar}/></div>
-  <div className="boxing-actions"><a href="#work">Skip to projects ↓</a><a href={`${import.meta.env.BASE_URL}boxing/ATTRIBUTION.txt`}>Asset credits</a></div>
+  <div className="boxing-actions"><a href="#work" onClick={skipToProjects}>Skip to projects ↓</a><a href={`${import.meta.env.BASE_URL}boxing/ATTRIBUTION.txt`}>Asset credits</a></div>
  </div>;
 }

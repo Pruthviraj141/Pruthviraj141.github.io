@@ -1,8 +1,7 @@
 Character: Boxer by Grab3D, CC0 1.0.
 https://grab3d.com/models/characters/boxer/
-Equipment: Boxing Glove and Boxing Headgear by Mint Modeler, CC0 1.0.
+Equipment: Boxing Glove by Mint Modeler, CC0 1.0.
 https://mint.gg/free-3d-models/boxing-glove
-https://mint.gg/free-3d-models/boxing-headgear
 CC0: https://creativecommons.org/publicdomain/zero/1.0/
 
 Motion: Open Motion Project by ACCAD / The Ohio State University.
@@ -13,5 +12,5 @@ KinemIQ retargeted the source motion and resampled it to 30fps.
 Further modifications: retargeted to the Grab3D boxer; calibrated wrists,
 transferred hip motion and adjusted support-foot height; baked, trimmed,
 blended, retimed and choreographed for this portfolio. Meshes simplified,
-textures resized/compressed, headgear recolored, equipment fitted.
+textures resized/compressed, equipment fitted. The headgear was removed.
 Only the boxer and equipment artwork are included; no KinemIQ mannequin mesh.
