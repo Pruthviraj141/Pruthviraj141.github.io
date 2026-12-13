@@ -28,7 +28,7 @@ export function IntentSequence() {
   }, { scope: root });
   return <section ref={root} className="intent-sequence" aria-labelledby="intent-title">
     <div className="intent-canvas">
-      <div className="intent-meta"><span>Engineering with intent</span><span>Scroll to trace the idea ↓</span></div>
+      <div className="intent-meta"><span>How I build</span><span>Scroll to explore ↓</span></div>
       <div className="intent-composition">
         <span className="intent-echo" aria-hidden="true">intent.</span>
         <h2 id="intent-title" aria-label="From intent to impact."><span className="intent-prelude">From intent</span><span className="intent-word" aria-hidden="true">{'to impact.'.split('').map((letter, i) => <span className="intent-letter" key={i}>{letter === ' ' ? '\u00a0' : letter}</span>)}</span></h2>
@@ -41,7 +41,7 @@ export function IntentSequence() {
         </svg>
       </div>
       <ol className="intent-phases"><li className="intent-phase"><span>Input</span><p>Start with a useful problem.</p></li><li className="intent-phase"><span>Decision</span><p>Make the trade-offs explicit.</p></li><li className="intent-phase"><span>System</span><p>Connect the parts with purpose.</p></li></ol>
-      <a className="text-link" href="#work">Explore the systems <span aria-hidden="true">↗</span></a>
+      <a className="text-link" href="#work">See my projects <span aria-hidden="true">↗</span></a>
     </div>
   </section>;
 }

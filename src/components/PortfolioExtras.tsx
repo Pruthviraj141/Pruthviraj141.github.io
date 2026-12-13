@@ -11,7 +11,7 @@ import { HERO_VARIANT } from '../content/hero';
 export function ScrollCoordinator(){
   useEffect(()=>{if(HERO_VARIANT==='boxing')return;const mm=gsap.matchMedia();mm.add('(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{const lenis=new Lenis({autoRaf:false,wheelMultiplier:.8,lerp:.2,syncTouch:false,anchors:true});lenis.on('scroll',ScrollTrigger.update);const tick=(time:number)=>lenis.raf(time*1000);gsap.ticker.add(tick);return()=>{gsap.ticker.remove(tick);lenis.destroy();};});return()=>mm.revert();},[]);return null;
 }
-const phrases=['Building intelligent software.','Turning ideas into applications.','Creating AI-powered products.','Engineering reliable systems.','Solving real-world problems.','Learning. Building. Improving.'];
+const phrases=['Building useful software.','Making apps people can use.','Creating AI tools.','Learning by building.','Solving everyday problems.'];
 export function TypingIntro(){
  const span=useRef<HTMLSpanElement>(null);
  useEffect(()=>{if(HERO_VARIANT==='boxing'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let phrase=0,count=0,deleting=false,timer:ReturnType<typeof setTimeout>;const run=()=>{if(!span.current)return;if(document.hidden){timer=setTimeout(run,500);return;}const text=phrases[phrase];count+=deleting?-1:1;span.current.textContent=text.slice(0,count);let delay=deleting?32:62;if(count===text.length){deleting=true;delay=1800;}if(count===0){deleting=false;phrase=(phrase+1)%phrases.length;delay=300;}timer=setTimeout(run,delay);};timer=setTimeout(run,300);return()=>clearTimeout(timer);},[]);

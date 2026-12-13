@@ -154,9 +154,9 @@ export function PortfolioPage() {
             <p className="hero-role reveal">{profile.role}</p>
             <h1 id="hero-title" className="exhibit-name" aria-label={profile.name}><span className="hero-line"><b>Pruthviraj</b></span><span className="hero-line"><b>Gavhane</b></span></h1>
             <TypingIntro />
-            <p className="hero-intro">I build software that connects machine intelligence to everyday tasks, from finding evidence to saving an idea.</p>
+            <p className="hero-intro">I build AI tools and apps that solve everyday problems.</p>
             <div className="hero-actions reveal">
-              <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>Explore my work <ArrowDownRight size={17} /></a>
+              <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>View projects <ArrowDownRight size={17} /></a>
               <a className="button button-quiet" href={profile.links.resume}>View resume <ArrowUpRight size={16} /></a>
             </div>
             <div className="hero-links reveal" aria-label="Professional profiles">
@@ -173,7 +173,7 @@ export function PortfolioPage() {
         <section className="section work-section" id="work" aria-labelledby="work-title">
           <div className="section-heading" data-scroll-reveal>
             <div><p className="section-label">Selected engineering work</p><h2 id="work-title">My Projects</h2></div>
-            <p className="section-lede">Explore the problems, implementation and technical decisions behind my main projects.</p>
+            <p className="section-lede">The problem, how I built it and the choices behind each project.</p>
           </div>
           <div className="project-list">
             {projects.map((project) => (
@@ -185,8 +185,8 @@ export function PortfolioPage() {
         <div className="liquid-divider" aria-hidden="true"><svg viewBox="0 0 1200 48" preserveAspectRatio="none"><path d="M0 33C128 4 228 47 347 28S560 6 688 30s252 17 348-7c66-16 117-13 164-3v28H0Z" /></svg></div>
         <section className="section architecture-section" id="systems" aria-labelledby="systems-title">
           <div className="section-heading section-heading-light" data-scroll-reveal>
-            <div><p className="section-label">Architecture playground</p><h2 id="systems-title">How the Projects Work</h2></div>
-            <p className="section-lede">A small, local illustration of how each system changes an input into a useful outcome.</p>
+            <div><p className="section-label">System walkthroughs</p><h2 id="systems-title">How It Works</h2></div>
+            <p className="section-lede">Follow the main steps behind each project.</p>
           </div>
           <ArchitectureDemo projects={projects} />
         </section>
@@ -194,7 +194,7 @@ export function PortfolioPage() {
         <section className="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
           <div className="section-heading" data-scroll-reveal>
             <div><p className="section-label">Engineering toolkit</p><h2 id="toolkit-title">Technical Skills</h2></div>
-            <p className="section-lede">Choose a layer to see the technologies and real projects it connects to.</p>
+            <p className="section-lede">Choose an area to see the tools and projects I’ve used.</p>
           </div>
           <EngineeringMap toolkit={toolkit} projects={projects} labProjects={labProjects} />
         </section>
@@ -203,7 +203,7 @@ export function PortfolioPage() {
           <div className="recognition-intro" data-scroll-reveal>
             <p className="section-label">Achievements & recognition</p>
             <h2 id="recognition-title">Achievements</h2>
-            <p>Hackathons and project competitions, as recorded in my résumé.</p>
+            <p>A few hackathons and project competitions.</p>
           </div>
           <div className="achievement-list">
             {achievements.map((achievement, index) => (
@@ -226,29 +226,29 @@ export function PortfolioPage() {
         <section className="section lab-section" id="lab" aria-labelledby="lab-title">
           <div className="section-heading" data-scroll-reveal>
             <div><p className="section-label">Engineering lab</p><h2 id="lab-title">Project Archive</h2></div>
-            <p className="section-lede">More applications, tools and experiments.</p>
+            <p className="section-lede">More apps, tools and experiments.</p>
           </div>
           <ProjectArchive />
         </section>
 
         <section className="section journal-section" id="writing" aria-labelledby="writing-title">
-          <div className="journal-lead" data-scroll-reveal><p className="section-label">Technical writing</p><h2 id="writing-title">Blogs</h2><p>What I build and what I learn along the way.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer">Read all blogs <ArrowUpRight size={16} /></a></div>
+          <div className="journal-lead" data-scroll-reveal><p className="section-label">Writing</p><h2 id="writing-title">Blogs</h2><p>Notes on projects and things I’m learning.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer">Read all posts <ArrowUpRight size={16} /></a></div>
           <div className="article-list">
             {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal><span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small>{article.kind} · {article.date}</small><h3>{article.title}</h3></span><ArrowUpRight size={18} /></a>)}
           </div>
         </section>
 
         <section className="section profiles-section" id="about" aria-labelledby="profiles-title">
-          <div className="profiles-copy" data-scroll-reveal><p className="section-label">About & problem-solving</p><h2 id="profiles-title">About Me</h2><p>I enjoy building useful applications and learning how software systems work. My resume reports 300+ DSA problems across LeetCode and GeeksforGeeks; the figure is a static snapshot, not a live API chart.</p></div>
-          <div className="profile-links"><a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={19} /><span>GitHub<small>Repositories, source and history</small></span><ArrowUpRight size={17} /></a><a href={profile.links.leetcode} target="_blank" rel="noreferrer"><span className="profile-mark">LC</span><span>LeetCode<small>Problem-solving profile</small></span><ArrowUpRight size={17} /></a><a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span>LinkedIn<small>Professional profile</small></span><ArrowUpRight size={17} /></a></div>
+          <div className="profiles-copy" data-scroll-reveal><p className="section-label">About</p><h2 id="profiles-title">About Me</h2><p>I enjoy building useful apps and learning how they work. My resume lists 300+ DSA problems across LeetCode and GeeksforGeeks.</p></div>
+          <div className="profile-links"><a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={19} /><span>GitHub<small>My code and projects</small></span><ArrowUpRight size={17} /></a><a href={profile.links.leetcode} target="_blank" rel="noreferrer"><span className="profile-mark">LC</span><span>LeetCode<small>Problem-solving profile</small></span><ArrowUpRight size={17} /></a><a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span>LinkedIn<small>Work and education</small></span><ArrowUpRight size={17} /></a></div>
         </section>
 
         <section className="section"><ActivityCalendars /></section>
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <div className="contact-inner">
-            <p className="section-label">About & contact</p>
+            <p className="section-label">Contact</p>
             <h2 id="contact-title">Contact Me</h2>
-            <p>I enjoy building useful applications and learning how software systems work.</p>
+            <p>Have a project in mind? Get in touch.</p>
             <div className="contact-actions"><a className="button button-light" href={`mailto:${profile.email}`}><Mail size={17} /> {profile.email}</a><a className="button button-outline-light" href={`tel:${profile.phone.replaceAll(' ', '')}`}><Phone size={17} /> {profile.phone}</a></div>
           </div>
         </section>
