@@ -19,13 +19,6 @@ function applyTheme(theme: Theme) {
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
   document.querySelector<HTMLMetaElement>('[data-theme-color]')?.setAttribute('content', getThemeColor(theme));
-  document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]:not([data-theme-favicon])').forEach((link) => { link.media = 'not all'; });
-  const favicon = document.querySelector<HTMLLinkElement>('[data-theme-favicon]');
-  if (favicon) {
-    favicon.href = `${import.meta.env.BASE_URL}pg_logo_${theme}.gif`;
-    favicon.remove();
-    document.head.append(favicon);
-  }
   try {
     window.localStorage.setItem('portfolio-theme', theme);
   } catch {
