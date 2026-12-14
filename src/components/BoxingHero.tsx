@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Volume2, VolumeX } from 'lucide-react';
 import { createBoxingSound, type BoxingSound } from '../animations/boxingSound';
 import type { BoxingScene } from '../animations/boxingScene';
-import { BrandMark } from './BrandMark';
 import './BoxingHero.css';
 gsap.registerPlugin(ScrollTrigger);
 const phrases=['Building AI tools.','Making useful apps.','Learning by building.','Trying ideas in code.'];
@@ -59,7 +58,6 @@ export default function BoxingHero(){
  return <div className="boxing-exhibit">
   <div ref={host} className="boxing-stage" role="img" aria-label="Kickboxer performing a scroll-controlled sequence of punches, defence and kicks">
    <img className="boxing-poster" src={`${import.meta.env.BASE_URL}boxing/poster.webp`} width="945" height="715" alt="Athletic boxer wearing red gloves and burgundy trunks" />
-   <span className="boxing-hero-mark"><BrandMark /></span>
   </div>
   <div className="boxing-caption"><span>Discipline in motion</span><span ref={label}>Scroll to explore</span></div>
   <div className="boxing-progress" aria-hidden="true"><span ref={bar}/></div>

@@ -7,8 +7,6 @@
 .boxing-glass-layer polygon{fill:currentColor;fill-opacity:.14;stroke:currentColor;stroke-opacity:.65;stroke-width:.8}
 [data-theme=dark] .boxing-glass-layer{color:#e0d4c4}
 .boxing-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.boxing-hero-mark{position:absolute;z-index:2;top:clamp(.5rem,2vw,1.25rem);left:clamp(.5rem,2vw,1.25rem);pointer-events:none}
-.boxing-hero-mark .brand-mark{width:clamp(88px,9vw,120px);height:clamp(88px,9vw,120px)}
 .boxing-stage[data-ready=true] .boxing-poster{visibility:hidden}
 .boxing-caption,.boxing-actions{display:flex;justify-content:space-between;gap:1rem;color:var(--ink-muted);font:500 .62rem/1.5 var(--mono);letter-spacing:.06em}
 .boxing-caption{text-transform:uppercase;padding:.75rem 0}
