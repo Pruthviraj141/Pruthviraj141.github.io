@@ -243,7 +243,7 @@ export function PortfolioPage() {
           <div className="profile-links"><a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={19} /><span>GitHub<small>My code and projects</small></span><ArrowUpRight size={17} /></a><a href={profile.links.leetcode} target="_blank" rel="noreferrer"><span className="profile-mark">LC</span><span>LeetCode<small>Problem-solving profile</small></span><ArrowUpRight size={17} /></a><a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19} /><span>LinkedIn<small>Work and education</small></span><ArrowUpRight size={17} /></a></div>
         </section>
 
-        <section className="section"><ActivityCalendars /></section>
+        <section className="section activity-chapter"><ActivityCalendars /></section>
         <section className="contact-section" id="contact" aria-labelledby="contact-title">
           <div className="contact-inner">
             <p className="section-label">Contact</p>
