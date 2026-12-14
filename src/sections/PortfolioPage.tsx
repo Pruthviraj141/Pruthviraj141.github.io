@@ -10,6 +10,7 @@ import { HERO_VARIANT } from '../content/hero';
 import { WorkflowExhibit } from '../components/WorkflowExhibit';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { MediumIcon } from '../components/MediumIcon';
+import { BrandMark } from '../components/BrandMark';
 import '../styles/exhibition.css';
 import '../styles/refinements.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
@@ -132,7 +133,7 @@ export function PortfolioPage() {
       <ScrollCoordinator />
       <a className="skip-link" href="#main">Skip to content</a>
       <header className={compactNav ? 'site-header is-compact' : 'site-header'}>
-        <a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home"><span className="header-monogram">Pg.</span><span className="header-location">Pune, India</span></a>
+        <a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home"><BrandMark /><span className="header-location">Pune, India</span></a>
         <nav ref={navigationRef} id="primary-navigation" className={menuOpen ? 'site-nav is-open' : 'site-nav'} aria-label="Primary navigation">
           <span className="nav-active-rail" aria-hidden="true" />
           {navItems.map((item) => <a key={item.href} href={item.href} aria-current={activeSection === item.href.slice(1) ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
@@ -254,7 +255,7 @@ export function PortfolioPage() {
         </section>
       </main>
 
-      <footer className="site-footer"><a className="wordmark" href="#top">Pruthviraj <span>Gavhane</span></a><p>AI & Software Engineer · Pune, India</p><div><a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={14} /> GitHub</a><a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={14} /> LinkedIn</a><a href={profile.links.medium} target="_blank" rel="noreferrer"><MediumIcon width={14} height={14} /> Medium</a></div></footer>
+      <footer className="site-footer"><a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home"><BrandMark /></a><p>AI & Software Engineer · Pune, India</p><div><a href={profile.links.github} target="_blank" rel="noreferrer"><Github size={14} /> GitHub</a><a href={profile.links.linkedin} target="_blank" rel="noreferrer"><Linkedin size={14} /> LinkedIn</a><a href={profile.links.medium} target="_blank" rel="noreferrer"><MediumIcon width={14} height={14} /> Medium</a></div></footer>
     </div>
   );
 }

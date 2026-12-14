@@ -1,7 +1,6 @@
 .site-shell .site-header { width:min(calc(100% - 3rem),1320px);gap:clamp(1rem,3vw,3rem);padding:.4rem .85rem;top:.65rem; box-shadow:none; }
 .site-shell .site-header.is-compact {width:min(calc(100% - 3rem),1020px)}
 .site-header .wordmark {display:flex;align-items:center;gap:.9rem;width:fit-content}
-.site-header .header-monogram {font:italic 2.15rem/.9 var(--serif);letter-spacing:-.09em}
 .site-header .header-location {color:var(--ink-muted);font:normal .65rem var(--mono);border-left:1px solid var(--line);padding-left:.85rem}
 .site-shell .hero {width:min(calc(100% - 4rem),1320px);grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr);gap:2.4rem clamp(2rem,4vw,5rem);min-height:0;padding:clamp(3rem,5vw,5.5rem) 0 0}
 .hero .hero-role {padding:0;border:0;font:600 clamp(.72rem,1vw,.9rem) var(--sans);letter-spacing:.11em}
