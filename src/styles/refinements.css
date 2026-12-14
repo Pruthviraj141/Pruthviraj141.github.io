@@ -17,6 +17,12 @@ html[data-theme=dark]{--ink-muted:#b8b8b2;--line:#3b3b3b}.site-shell .project-bo
 @media(max-width:680px){.archive-track{gap:12px}.archive-card{flex-basis:100%;min-width:0}.profiles-section{padding-bottom:2.8rem}.profiles-section + .section{padding-top:2.8rem}}
 @media(max-width:360px){.hero .hero-actions{gap:.55rem}.hero .hero-actions .button{gap:.25rem;padding:.7rem .3rem;font-size:.56rem;white-space:nowrap}.hero .hero-actions .button svg{width:15px;height:15px;flex:none}}
 
+.site-shell .project-stack-usage{display:grid;gap:.35rem;margin:-.35rem 0 .8rem;max-width:40rem}
+.site-shell .project-stack-usage p{display:flex;flex-wrap:wrap;gap:.25rem .65rem;margin:0;color:var(--ink-muted);font-size:.72rem;line-height:1.5}
+.site-shell .project-stack-usage strong{flex:0 0 5.5rem;color:var(--burgundy);font-family:var(--mono);font-size:.65rem;font-weight:600}
+@media(max-width:680px){.site-shell .project-copy .project-stack-usage{order:6;margin:0}.site-shell .project-copy .project-toggle{order:7}.site-shell .project-copy .case-study{order:8}}
+@media(max-width:390px){.site-shell .project-stack-usage p{display:block}.site-shell .project-stack-usage strong{display:block;margin-bottom:.1rem}}
+
 /* Problem Solving: two complete calendars on wide screens, readable cells on touch screens. */
 .activity-section{--activity-cell:clamp(8px,.66vw,10px);--activity-gap:2px;--activity-width:calc(53 * var(--activity-cell) + 52 * var(--activity-gap))}
 .section.activity-chapter{padding-top:clamp(3rem,5vw,5rem);padding-bottom:clamp(3rem,5vw,5rem)}

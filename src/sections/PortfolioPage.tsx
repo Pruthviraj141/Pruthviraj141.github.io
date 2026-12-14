@@ -278,6 +278,7 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
           <span>{project.metrics?.[0]?.note ?? project.status.replace(' · ', ' — ')}</span>
         </div>
         <div className="project-stack">{project.stack.map((item) => <span key={item}>{marks[item]&&<img src={markSrc(marks[item])} width="20" height="20" loading="lazy" alt=""/>}{item}</span>)}</div>
+        {project.stackUsage && <div className="project-stack-usage" aria-label="How the technologies are used">{project.stackUsage.map((item) => <p key={item.label}><strong>{item.label}</strong><span>{item.detail}</span></p>)}</div>}
         <button type="button" className="project-toggle" onClick={onToggle} aria-expanded={open} aria-controls={`${project.id}-details`}><span>{open ? 'Close case study' : 'Read case study'}</span>{open ? <Minus size={18} /> : <Plus size={18} />}</button>
         <div id={`${project.id}-details`} className={open ? 'case-study is-open' : 'case-study'} hidden={!open}>
           <div><span className="mono-label">The problem</span><p>{project.problem}</p></div>

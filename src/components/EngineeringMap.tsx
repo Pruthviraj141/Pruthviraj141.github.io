@@ -87,6 +87,7 @@ export const marks: Record<string, string> = {
   SQL: 'sql', DSA: 'dsa', OOP: 'oop', DBMS: 'dbms', RAG: 'rag',
   'Sentence Transformers': 'sentence-transformers', 'REST APIs': 'rest-api',
   'Telegram bots': 'telegram', ChromaDB: 'chroma', WebSockets: 'websockets',
+  SiGML: 'sigml', MediaPipe: 'mediapipe', NLP: 'nlp', SVM: 'svm',
 };
 
 export const markSrc = (mark: string) => `./marks/${mark}${mark === 'chroma' ? '.png' : '.svg'}`;

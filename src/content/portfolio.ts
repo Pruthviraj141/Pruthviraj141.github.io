@@ -10,6 +10,7 @@ export type Project = {
   tradeoff: string;
   status: string;
   stack: string[];
+  stackUsage?: { label: string; detail: string }[];
   categories: string[];
   repo: string;
   metrics?: { label: string; value: string; note: string }[];
@@ -72,6 +73,10 @@ export const projects: Project[] = [
     tradeoff: 'I show the two versions separately because they solve different parts of the problem.',
     status: 'Flagship · two project stages',
     stack: ['React Native', 'SiGML', 'MediaPipe', 'Python', 'NLP', 'SVM'],
+    stackUsage: [
+      { label: 'Translation', detail: 'React Native app · NLP interprets input · SiGML drives avatar signs' },
+      { label: 'Recognition', detail: 'Python training · MediaPipe hand landmarks · SVM sign classifier' },
+    ],
     categories: ['AI & machine learning', 'Frontend & mobile'],
     repo: 'https://github.com/Pruthviraj141/Signvision',
     metrics: [
