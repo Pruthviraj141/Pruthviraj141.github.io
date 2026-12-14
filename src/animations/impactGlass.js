@@ -3,7 +3,7 @@
 const NS='http://www.w3.org/2000/svg';
 const svgEl=(name,attributes={})=>{const el=document.createElementNS(NS,name);for(const [key,value] of Object.entries(attributes))el.setAttribute(key,String(value));return el;};
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-function pattern(seed,level,size,rank=0){
+export function createFracturePattern(seed,level,size,rank=0){
  let state=(seed*1664525+1013904223)>>>0;
  const random=()=>((state=(state*1664525+1013904223)>>>0)/4294967296);
  const count=rank?[0,10,12,13,15][rank]:level==='power'?10:7;
@@ -53,7 +53,7 @@ export function createImpactGlass(){
    if(slot.id!==e.id){
     slot.id=e.id;slot.cracks.replaceChildren();slot.fragments.replaceChildren();slot.shards=[];
     const radius=(e.rank?Math.max(innerWidth,innerHeight)*[0,.91,.99,1.03,1.08][e.rank]:e.level==='power'?Math.min(innerWidth,innerHeight)*.36:Math.min(innerWidth,innerHeight)*.19);
-    const shape=pattern(e.id+1+e.rank*37,e.level,radius,e.rank);
+    const shape=createFracturePattern(e.id+1+e.rank*37,e.level,radius,e.rank);
     for(const d of shape.paths)slot.cracks.append(svgEl('path',{d}));
     for(const shard of shape.fragments){const polygon=svgEl('polygon',{points:shard.points});slot.fragments.append(polygon);slot.shards.push({polygon,...shard});}
     slot.cracks.setAttribute('stroke-width',e.level==='signature'?'.95':e.level==='power'?'.85':'.7');

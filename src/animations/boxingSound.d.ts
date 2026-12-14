@@ -3,6 +3,7 @@ export interface BoxingSound {
  mute(): void;
  silence(): void;
  skip(): void;
+ cursorImpact(x:number,volume:number):void;
  sample(previous:number,current:number,events:unknown[]):void;
  sync(time:number,events:unknown[]):void;
  dispose():void;

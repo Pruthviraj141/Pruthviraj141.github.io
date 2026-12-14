@@ -11,6 +11,14 @@ export default function BoxingHero(){
  const host=useRef<HTMLDivElement>(null),label=useRef<HTMLSpanElement>(null),bar=useRef<HTMLSpanElement>(null);
  const sceneRef=useRef<BoxingScene|null>(null),soundRef=useRef<BoxingSound|null>(null);
  const [soundOn,setSoundOn]=useState(false);
+ useEffect(()=>{
+  const impact=(event:Event)=>{
+   const detail=(event as CustomEvent<{x:number;volume:number}>).detail;
+   soundRef.current?.cursorImpact(detail.x,detail.volume);
+  };
+  window.addEventListener('boxing-cursor-impact',impact);
+  return()=>window.removeEventListener('boxing-cursor-impact',impact);
+ },[]);
  const toggleSound=async()=>{
   if(soundOn){soundRef.current?.mute();setSoundOn(false);return;}
   try{

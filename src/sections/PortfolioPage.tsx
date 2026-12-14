@@ -11,6 +11,7 @@ import { WorkflowExhibit } from '../components/WorkflowExhibit';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { MediumIcon } from '../components/MediumIcon';
 import { BrandMark } from '../components/BrandMark';
+import { BoxingCursor } from '../components/BoxingCursor';
 import '../styles/exhibition.css';
 import '../styles/refinements.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
@@ -131,6 +132,7 @@ export function PortfolioPage() {
   return (
     <div className="site-shell" ref={root}>
       <ScrollCoordinator />
+      <BoxingCursor />
       <a className="skip-link" href="#main">Skip to content</a>
       <header className={compactNav ? 'site-header is-compact' : 'site-header'}>
         <a className="wordmark" href="#top" aria-label="Pruthviraj Gavhane home"><BrandMark /><span className="header-location">Pune, India</span></a>

@@ -54,6 +54,12 @@ export function createBoxingSound(baseUrl){
   mute(){enabled=false;stop();if(master)master.gain.value=0;context?.suspend();},
   silence(){stop();},
   skip(){stop();skipping=true;},
+  cursorImpact(x,volume){
+   if(!enabled||!ready)return;
+   const event={id:Math.floor(context.currentTime*1000),localX:x,kind:'punch'};
+   play('punch12',event,volume);
+   play('mirror',event,volume*.45,.04);
+  },
   sample(previous,current,events){
    if(disposed)return;
    if(current<previous-.24&&skipping)skipping=false;
