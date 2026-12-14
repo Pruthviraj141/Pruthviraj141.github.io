@@ -61,11 +61,12 @@ try{
  const xml=await(await request('https://medium.com/feed/@pruthvigavhane')).text();
  const items=[...xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/g)];
  if(!items.length)throw Error('Empty RSS feed');
- const posts=new Map(oldBlogs.map(p=>[canonical(p.url),p]));
+ const previous=new Map(oldBlogs.map(p=>[canonical(p.url),p]));
+ const posts=new Map();
  for(const m of items){
   const title=tag(m[1],'title'),url=canonical(tag(m[1],'link')),date=new Date(tag(m[1],'pubDate'));
   if(!title||!Number.isFinite(date.getTime()))throw Error('Invalid article');
-  posts.set(url,{...posts.get(url),title,url,date:iso(date),publishedAt:date.toISOString(),cover:posts.get(url)?.cover??'',kind:'Medium',note:posts.get(url)?.note??''});
+  posts.set(url,{title,url,date:iso(date),publishedAt:date.toISOString(),cover:previous.get(url)?.cover??'',kind:'Medium',note:previous.get(url)?.note??''});
  }
  const newest=[...posts.values()].sort((a,b)=>(b.publishedAt??b.date).localeCompare(a.publishedAt??a.date)).slice(0,5);
  await save(bp,newest);successes++;
