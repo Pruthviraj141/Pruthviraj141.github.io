@@ -47,7 +47,7 @@ export function BoxingCursor() {
 
     const impact = (x: number, y: number, touch: boolean) => {
       if (active.length >= config.maxEffects) active.shift()?.remove();
-      const radius = config.impactRadius * (touch ? .68 : 1);
+      const radius = config.impactRadius * (touch ? .7 : 1);
       const diameter = radius * 2;
       const root = document.createElement('div');
       root.className = 'cursor-impact';
@@ -61,28 +61,28 @@ export function BoxingCursor() {
         const polygon = svgNode('polygon', { points: shard.points });
         fragments.append(polygon);
         polygon.animate([
-          { transform: 'translate(0px, 0px) rotate(0deg)', opacity: .58, offset: 0 },
-          { transform: `translate(${shard.dx * .75}px, ${shard.dy * .75}px) rotate(${shard.rotate * .7}deg)`, opacity: .42, offset: .6 },
+          { transform: 'translate(0px, 0px) rotate(0deg)', opacity: .45, offset: 0 },
+          { transform: `translate(${shard.dx * .75}px, ${shard.dy * .75}px) rotate(${shard.rotate * .7}deg)`, opacity: .32, offset: .55 },
           { transform: `translate(${shard.dx}px, ${shard.dy}px) rotate(${shard.rotate}deg)`, opacity: 0, offset: 1 },
         ], { duration: config.duration, easing: 'cubic-bezier(.16,.75,.25,1)', fill: 'forwards' });
       });
-      const shock = svgNode('circle', { r: '32', class: 'cursor-shock' });
+      const shock = svgNode('circle', { r: '9', class: 'cursor-shock' });
       const lines = svgNode('g', { class: 'cursor-impact-lines' });
-      for (let i = 0; i < 5; i++) {
-        const angle = (i * 2 * Math.PI / 5) + variation * .31;
-        const x1 = Math.cos(angle) * 82, y1 = Math.sin(angle) * 82;
-        lines.append(svgNode('path', { d: `M${x1} ${y1}l${Math.cos(angle) * 22} ${Math.sin(angle) * 22}` }));
+      for (let i = 0; i < 3; i++) {
+        const angle = (i * 2 * Math.PI / 3) + variation * .31;
+        const x1 = Math.cos(angle) * 35, y1 = Math.sin(angle) * 35;
+        lines.append(svgNode('path', { d: `M${x1} ${y1}l${Math.cos(angle) * 8} ${Math.sin(angle) * 8}` }));
       }
       svg.append(shock, fractures, fragments, lines);
       root.append(svg); layer.append(root); active.push(root);
       fractures.animate([
-        { transform: 'scale(.32)', opacity: .9, offset: 0 },
-        { transform: 'scale(1)', opacity: .9, offset: .16 },
-        { transform: 'scale(1.04)', opacity: .74, offset: .52 },
-        { transform: 'scale(1.08)', opacity: 0, offset: 1 },
+        { transform: 'scale(.9)', opacity: .95, offset: 0 },
+        { transform: 'scale(1)', opacity: .95, offset: .12 },
+        { transform: 'scale(1.01)', opacity: .72, offset: .48 },
+        { transform: 'scale(1.02)', opacity: 0, offset: 1 },
       ], { duration: config.duration, easing: 'ease-out', fill: 'forwards' });
-      shock.animate([{ transform: 'scale(.15)', opacity: .64 }, { transform: 'scale(3.4)', opacity: 0 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
-      lines.animate([{ opacity: .85, transform: 'scale(.7)' }, { opacity: 0, transform: 'scale(1.18)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
+      shock.animate([{ transform: 'scale(.5)', opacity: .32 }, { transform: 'scale(2.2)', opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
+      lines.animate([{ opacity: .55, transform: 'scale(.85)' }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 260, easing: 'ease-out', fill: 'forwards' });
       setTimeout(() => { root.remove(); const index = active.indexOf(root); if (index >= 0) active.splice(index, 1); }, config.duration + 30);
       window.dispatchEvent(new CustomEvent('boxing-cursor-impact', { detail: { x: x / innerWidth, volume: config.soundVolume } }));
     };

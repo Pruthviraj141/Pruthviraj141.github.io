@@ -5,10 +5,10 @@ body.boxing-cursor-visible .boxing-cursor{opacity:1}
 @media(hover:hover) and (pointer:fine){body.boxing-cursor-visible,body.boxing-cursor-visible a,body.boxing-cursor-visible button{cursor:none!important}}
 .cursor-impact-layer{inset:0;z-index:89;overflow:hidden;contain:paint}
 .cursor-impact{position:absolute;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
-.cursor-impact svg{display:block;width:100%;height:100%;overflow:visible;color:#715960}
-.cursor-fractures{fill:none;stroke:currentColor;stroke-width:.85;stroke-linecap:round;stroke-linejoin:round;transform-origin:center}
+.cursor-impact svg{display:block;width:100%;height:100%;overflow:visible;color:#61444c}
+.cursor-fractures{fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;transform-origin:center}
 .cursor-fragments polygon{fill:#c7d7db;fill-opacity:.15;stroke:#788d96;stroke-opacity:.58;stroke-width:.8;transform-box:fill-box;transform-origin:center}
-.cursor-shock{fill:none;stroke:#a78b7b;stroke-opacity:.5;stroke-width:1.3;transform-box:fill-box;transform-origin:center}
+.cursor-shock{fill:none;stroke:#a78b7b;stroke-opacity:.35;stroke-width:.9;transform-box:fill-box;transform-origin:center}
 .cursor-impact-lines{fill:none;stroke:#8d6570;stroke-width:1.15;stroke-linecap:round;transform-origin:center}
 html[data-theme=dark] .cursor-impact svg{color:#e5dce2}
 html[data-theme=dark] .cursor-fragments polygon{fill:#dce9f2;stroke:#e6f0f4}
