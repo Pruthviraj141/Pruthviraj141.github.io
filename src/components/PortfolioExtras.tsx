@@ -7,9 +7,32 @@ import activity from '../content/activity.json';
 import { labProjects } from '../content/portfolio';
 import 'lenis/dist/lenis.css';
 import { HERO_VARIANT } from '../content/hero';
+import { attachScrollControl, getScrollSettings } from '../config/scroll';
 
 export function ScrollCoordinator(){
-  useEffect(()=>{if(HERO_VARIANT==='boxing')return;const mm=gsap.matchMedia();mm.add('(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{const lenis=new Lenis({autoRaf:false,wheelMultiplier:.8,lerp:.2,syncTouch:false,anchors:true});lenis.on('scroll',ScrollTrigger.update);const tick=(time:number)=>lenis.raf(time*1000);gsap.ticker.add(tick);return()=>{gsap.ticker.remove(tick);lenis.destroy();};});return()=>mm.revert();},[]);return null;
+  useEffect(()=>{
+    const mm=gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{
+      const lenis=new Lenis({
+        autoRaf:false, smoothWheel:true, wheelMultiplier:0.75,
+        lerp:getScrollSettings().smoothness, syncTouch:false, anchors:true,
+        virtualScroll:(data)=>{
+          if(data.event instanceof WheelEvent){
+            if(Math.abs(data.deltaX)>Math.abs(data.deltaY))return false;
+            data.deltaY*=getScrollSettings().speed/0.75;
+          }
+          return true;
+        },
+      });
+      const detach=attachScrollControl(lenis);
+      lenis.on('scroll',ScrollTrigger.update);
+      const tick=(time:number)=>lenis.raf(time*1000);
+      gsap.ticker.add(tick);
+      return()=>{gsap.ticker.remove(tick);detach();lenis.destroy();};
+    });
+    return()=>mm.revert();
+  },[]);
+  return null;
 }
 const phrases=['Building useful software.','Making apps people can use.','Creating AI tools.','Learning by building.','Solving everyday problems.'];
 export function TypingIntro(){
