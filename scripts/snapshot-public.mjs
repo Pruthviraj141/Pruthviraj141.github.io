@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 const ap='src/content/activity.json', bp='src/content/blogs.json';
 const activity=JSON.parse(await fs.readFile(ap,'utf8'));
 const oldBlogs=JSON.parse(await fs.readFile(bp,'utf8'));
-const updated=new Date().toISOString().slice(0,10);
+const updated=new Date(Date.now()+330*60*1000).toISOString().slice(0,10);
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 const iso=d=>d.toISOString().slice(0,10);
 let successes=0;
