@@ -124,8 +124,7 @@ export function PortfolioPage() {
 
   const scrollTo = (href: string) => {
     setMenuOpen(false);
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-    document.querySelector(href)?.scrollIntoView({ behavior, block: 'start' });
+    document.querySelector(href)?.scrollIntoView({ behavior: 'instant', block: 'start' });
   };
 
   return (

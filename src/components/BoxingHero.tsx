@@ -26,7 +26,7 @@ export default function BoxingHero(){
   const header=document.querySelector<HTMLElement>('.site-header');
   const offset=(header?.getBoundingClientRect().height||0)+16;
   const top=work.getBoundingClientRect().top+window.scrollY-offset;
-  window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  window.scrollTo({top,behavior:'instant'});
  };
  useEffect(()=>{
   const element=host.current;if(!element)return;
