@@ -8,21 +8,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Verify Cloudflare migration and HTTPS
-        shell: bash
+      - name: Inspect Pages cutover
         run: |
-          set +e
-          echo '=== .tech registry delegation ==='
-          dig @ns10.trs-dns.org pruthvi.tech NS +norecurse +noall +authority +answer +time=2 +tries=1
-          for ns in carol.ns.cloudflare.com elliot.ns.cloudflare.com 8.8.8.8 1.1.1.1 9.9.9.9; do
-            echo "=== $ns ==="
-            for q in 'pruthvi.tech NS' 'pruthvi.tech A' 'pruthvi.tech AAAA' 'pruthvi.tech CAA' 'www.pruthvi.tech CNAME' 'www.pruthvi.tech A' '_github-pages-challenge-pruthviraj141.pruthvi.tech TXT'; do
-              dig @"$ns" $q +noall +answer +time=2 +tries=1
-            done
+          for h in pruthvi.tech www.pruthvi.tech pruthviraj141.pages.dev pruthviraj141.github.io; do
+            echo "=== $h ==="
+            for t in A AAAA CNAME; do dig @1.1.1.1 "$h" "$t" +short +time=2 +tries=1; done
+            curl -4 -sS -I --max-time 8 "https://$h" || true
+            echo "HTTP:"
+            curl -4 -sS -I --max-time 8 "http://$h" || true
+            echo "TLS certificate:"
+            timeout 6 openssl s_client -connect "$h:443" -servername "$h" </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -ext subjectAltName 2>/dev/null || true
           done
-          echo '=== HTTP and HTTPS ==='
-          for url in http://pruthvi.tech https://pruthvi.tech http://www.pruthvi.tech https://www.pruthvi.tech https://pruthviraj141.github.io; do
-            echo "$url"
-            curl -4 -sSI --connect-timeout 4 --max-time 6 "$url" | grep -Ei '^HTTP/|^server:|^location:'
-          done
-          exit 0
