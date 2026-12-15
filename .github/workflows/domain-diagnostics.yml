@@ -1,0 +1,32 @@
+name: One-time public domain diagnostics
+on:
+  push:
+    branches: [diagnostics/pruthvi-domain]
+permissions: {}
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Inspect DNS delegation and GitHub Pages connectivity
+        shell: bash
+        run: |
+          set +e
+          echo '=== Parent delegation ==='
+          dig +trace pruthvi.tech NS +time=2 +tries=1
+          echo '=== DNS from runner and public resolvers ==='
+          for resolver in '' '@8.8.8.8' '@1.1.1.1' '@9.9.9.9'; do
+            echo "Resolver: ${resolver:-default}"
+            for query in 'pruthvi.tech NS' 'pruthvi.tech A' 'pruthvi.tech AAAA' 'pruthvi.tech CAA' 'pruthvi.tech DS' 'www.pruthvi.tech CNAME' 'www.pruthvi.tech A' 'www.pruthvi.tech AAAA'; do
+              dig $resolver $query +noall +comments +answer +time=2 +tries=1
+            done
+          done
+          echo '=== HTTP and TLS ==='
+          for url in https://pruthviraj141.github.io http://pruthvi.tech https://pruthvi.tech https://www.pruthvi.tech; do
+            echo "$url"
+            curl -4 -IsS --connect-timeout 4 --max-time 6 "$url"
+          done
+          echo '=== Direct GitHub edge ==='
+          curl -4 -IsS --connect-timeout 4 --max-time 6 --resolve pruthvi.tech:80:185.199.108.153 http://pruthvi.tech
+          curl -4 -IsS --connect-timeout 4 --max-time 6 --resolve pruthvi.tech:443:185.199.108.153 https://pruthvi.tech
+          exit 0
