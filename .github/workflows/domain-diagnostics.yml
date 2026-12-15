@@ -11,6 +11,7 @@ jobs:
       - name: Verify actual HTML and DNS from independent resolvers
         shell: bash
         run: |
+          set +e
           for h in pruthvi.tech www.pruthvi.tech pruthviraj141.pages.dev pruthviraj141.github.io; do
             echo "=== $h ==="
             for ns in 1.1.1.1 8.8.8.8 9.9.9.9; do
