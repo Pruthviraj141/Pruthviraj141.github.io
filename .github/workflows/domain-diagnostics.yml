@@ -8,18 +8,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Compare parent-delegated and zone nameservers
+      - name: Verify Cloudflare migration and HTTPS
         shell: bash
         run: |
-          echo '=== Parent .tech delegation ==='
-          dig @ns10.trs-dns.org pruthvi.tech NS +norecurse +noall +authority +answer
-          for prefix in cont603385 tech-domains; do
-            for planet in earth mars venus mercury; do
-              ns="$prefix.$planet.orderbox-dns.com"
-              echo "=== $ns ==="
-              dig "$ns" A +short
-              for q in 'pruthvi.tech NS' 'pruthvi.tech SOA' 'pruthvi.tech A' 'pruthvi.tech AAAA' 'www.pruthvi.tech CNAME' 'www.pruthvi.tech A'; do
-                dig @"$ns" $q +norecurse +noall +comments +answer +time=2 +tries=1
-              done
+          set +e
+          echo '=== .tech registry delegation ==='
+          dig @ns10.trs-dns.org pruthvi.tech NS +norecurse +noall +authority +answer +time=2 +tries=1
+          for ns in carol.ns.cloudflare.com elliot.ns.cloudflare.com 8.8.8.8 1.1.1.1 9.9.9.9; do
+            echo "=== $ns ==="
+            for q in 'pruthvi.tech NS' 'pruthvi.tech A' 'pruthvi.tech AAAA' 'pruthvi.tech CAA' 'www.pruthvi.tech CNAME' 'www.pruthvi.tech A' '_github-pages-challenge-pruthviraj141.pruthvi.tech TXT'; do
+              dig @"$ns" $q +noall +answer +time=2 +tries=1
             done
           done
+          echo '=== HTTP and HTTPS ==='
+          for url in http://pruthvi.tech https://pruthvi.tech http://www.pruthvi.tech https://www.pruthvi.tech https://pruthviraj141.github.io; do
+            echo "$url"
+            curl -4 -sSI --connect-timeout 4 --max-time 6 "$url" | grep -Ei '^HTTP/|^server:|^location:'
+          done
+          exit 0
