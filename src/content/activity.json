@@ -1,6 +1,6 @@
 {
   "github": {
-    "updated": "2026-12-17",
+    "updated": "2026-12-18",
     "source": "https://github.com/Pruthviraj141",
     "total": 1107,
     "days": [
@@ -1479,11 +1479,15 @@
       {
         "date": "2026-12-17",
         "count": 0
+      },
+      {
+        "date": "2026-12-18",
+        "count": 0
       }
     ]
   },
   "leetcode": {
-    "updated": "2026-12-17",
+    "updated": "2026-12-18",
     "source": "https://leetcode.com/u/pruthvigavhane/",
     "total": 538,
     "days": [
@@ -2961,6 +2965,10 @@
       },
       {
         "date": "2026-12-17",
+        "count": 0
+      },
+      {
+        "date": "2026-12-18",
         "count": 0
       }
     ],
