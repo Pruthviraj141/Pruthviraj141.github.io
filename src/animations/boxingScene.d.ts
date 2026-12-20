@@ -9,4 +9,4 @@ export interface BoxingScene {
  capture(): string;
  dispose(): void;
 }
-export function createCinematic(host:HTMLElement,url:string,options?:{capture?:boolean;onProgress?:(progress:number,label:string)=>void}):Promise<BoxingScene>;
+export function createCinematic(host:HTMLElement,url:string,options?:{modelData?:ArrayBuffer;capture?:boolean;onProgress?:(progress:number,label:string)=>void}):Promise<BoxingScene>;

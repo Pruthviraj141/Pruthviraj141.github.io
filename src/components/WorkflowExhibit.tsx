@@ -30,7 +30,11 @@ export function WorkflowExhibit({ project, expanded = false }: { project: Projec
   const identity = identities[project.id as keyof typeof identities];
   const Icon = identity.icon;
   const symbols = [ScanLine, Network, Search, Layers, CloudUpload];
-  useEffect(()=>{const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)return;for(let i=0;i<24;i++){const image=new Image();image.src=`./workflows/${project.id}/${String(i).padStart(2,'0')}.webp`;}observer.disconnect();},{rootMargin:'600px'});if(root.current)observer.observe(root.current);return()=>observer.disconnect();},[project.id]);
+  useEffect(()=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return;
+    const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)return;for(let i=0;i<24;i++){const image=new Image();image.fetchPriority='low';image.src=`${import.meta.env.BASE_URL}workflows/${project.id}/${String(i).padStart(2,'0')}.webp`;}observer.disconnect();},{rootMargin:'100px'});
+    if(root.current)observer.observe(root.current);return()=>observer.disconnect();
+  },[project.id]);
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add({motion:'(prefers-reduced-motion: no-preference)',tall:'(min-height: 800px)',desktop:'(min-width: 681px)'}, (context) => {

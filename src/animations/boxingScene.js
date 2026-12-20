@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {createImpactGlass} from './impactGlass.js';
 
 const OVERLAP=.45;
@@ -41,7 +42,7 @@ const shots=[
  {d:2.42,a:.12,y:1.22,f:33},{d:3.85,a:.22,y:1.08,f:32}
 ];
 
-export async function createCinematic(host,url,{onProgress=()=>{},capture=false}={}){
+export async function createCinematic(host,url,{onProgress=()=>{},capture=false,modelData}={}){
  const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:capture});
  renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(max-width:680px)').matches?1.25:1.5));
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -52,7 +53,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
  key.shadow.camera.left=-2;key.shadow.camera.right=2;key.shadow.camera.top=3;key.shadow.camera.bottom=-1;key.shadow.normalBias=.025;key.shadow.bias=-.0002;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0xb9d0e0,3);rim.position.set(-3,2,-3);scene.add(rim,rim.target);
  const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-.015;floor.receiveShadow=true;scene.add(floor);
- let gltf;try{gltf=await new GLTFLoader().loadAsync(url);}catch(error){floor.geometry.dispose();floor.material.dispose();renderer.dispose();renderer.domElement.remove();throw error;}
+ let gltf;try{gltf=await (modelData?new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(modelData,''):new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url));}catch(error){floor.geometry.dispose();floor.material.dispose();renderer.dispose();renderer.domElement.remove();throw error;}
  const fighter=gltf.scene,travel=new T.Group();travel.add(fighter);scene.add(travel);
  fighter.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material)o.material.envMapIntensity=.6;}});
  const root=fighter.getObjectByName('FighterRoot')||fighter;
@@ -124,7 +125,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
   const focus=s.label==='Focus'?smooth((time-s.start)/1.1)*(1-smooth((time-signatureTime-.18)/.8)):0;
   const push=impacts.reduce((n,e)=>e.rank?Math.max(n,e.zoom*smooth((time-e.time+.8)/.8)*(1-smooth((time-e.time-.12)/.9))):n,0);
   const mobile=innerWidth<681,angle=mix('a')+Math.sin(local*Math.PI)*.035;
-  const distance=mix('d')+(mobile?(s.label==='Focus'?.72:kickLabel(s.label)?.66:.54):0)-focus*.16-push-Math.sin(local*Math.PI)*.12;
+  const distance=(mix('d')+(mobile?(s.label==='Focus'?.72:kickLabel(s.label)?.66:.54):0)-focus*.16-push-Math.sin(local*Math.PI)*.12)*Math.max(1,.85/camera.aspect);
   const mobilePan=mobile?impacts.reduce((n,e)=>e.rank===1||e.rank===2?Math.max(n,e.zoom*smooth((time-e.time+.8)/.8)*(1-smooth((time-e.time-.12)/.9))*.28):n,0):0;
   camera.fov=mix('f')+(mobile?2:0);camera.updateProjectionMatrix();
   camera.position.set(target.x-mobilePan+Math.sin(angle)*distance,target.y+1.2+focus*.08,target.z+Math.cos(angle)*distance);
@@ -140,7 +141,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
    vector.project(camera);e.localX=T.MathUtils.clamp(vector.x*.5+.5,-.2,1.2);e.localY=T.MathUtils.clamp(-vector.y*.5+.5,-.2,1.2);}
  }
  function render(p=progress){
-  progress=T.MathUtils.clamp(p,0,1);if(disposed)return;
+  progress=T.MathUtils.clamp(p,0,1);if(disposed||document.hidden)return;
   // An IntersectionObserver callback can arrive one frame after ScrollTrigger
   // moves the pinned stage. Check the current bounds before skipping a pose.
   if(!visible){const bounds=host.getBoundingClientRect();if(bounds.bottom<=0||bounds.top>=innerHeight)return;visible=true;}
@@ -175,9 +176,11 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false}
  const observer=new ResizeObserver(resize);observer.observe(host);
  const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)render();else{glass.render([],0,()=>[0,0],false);sound?.silence();}});intersection.observe(host);
  const theme=new MutationObserver(()=>render());theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ await renderer.compileAsync(scene,camera);
+ const resume=()=>{if(document.hidden)sound?.silence();else render();};document.addEventListener('visibilitychange',resume);
  resize();render(0);
  return {setProgress:render,setSound(engine){sound=engine;engine?.sync(previousTime,impacts);},skipSound(){sound?.skip();},segments:segments.map(({start,end,label})=>({start:scrollProgress(start),end:scrollProgress(end),label})),impacts:impacts.map(({id,progress,kind,rank,level})=>({id,progress,kind,rank,level})),signatureProgress:scrollProgress(signatureTime),
   capture:(type='image/png')=>renderer.domElement.toDataURL(type,.85),
-  dispose(){disposed=true;observer.disconnect();intersection.disconnect();theme.disconnect();glass.dispose();mixer.stopAllAction();mixer.uncacheRoot(fighter);scene.traverse(o=>{o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}});renderer.dispose();renderer.domElement.remove();}
+  dispose(){disposed=true;document.removeEventListener('visibilitychange',resume);observer.disconnect();intersection.disconnect();theme.disconnect();glass.dispose();mixer.stopAllAction();mixer.uncacheRoot(fighter);scene.traverse(o=>{o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}});renderer.dispose();renderer.domElement.remove();}
  };
 }
