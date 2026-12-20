@@ -46,7 +46,7 @@ export default function BoxingHero(){
   let disposed=false,scene:BoxingScene|undefined;const media=gsap.matchMedia();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   // Reduced motion keeps a real rendered pose and does not download the model.
-  if(reduced.matches||constrained&&!fullMotion)return;
+  if(reduced.matches||constrained&&!fullMotion){window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'fallback'}));return;}
   const update=(p:number,name:string)=>{
    if(label.current)label.current.textContent=name;
    if(bar.current)bar.current.style.transform=`scaleX(${p})`;
@@ -66,15 +66,16 @@ export default function BoxingHero(){
   });
   const controller=new AbortController();
   // Fetch bytes concurrently with the renderer chunk; never request a second copy.
-  const model=fetch(fighterUrl,{signal:controller.signal,priority:'low'} as RequestInit & {priority:string}).then(response=>{if(!response.ok)throw Error('Boxer unavailable');return response.arrayBuffer();});
-  void Promise.all([import('../animations/boxingScene.js'),model]).then(async([{createCinematic},modelData])=>{
+  const model=fetch(fighterUrl,{signal:controller.signal,priority:'low'} as RequestInit & {priority:string}).then(response=>{if(!response.ok)throw Error('Boxer unavailable');return response.arrayBuffer();}).then(data=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'model'}));return data;});
+  void Promise.all([import('../animations/boxingScene.js').then(module=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'renderer'}));return module;}),model]).then(async([{createCinematic},modelData])=>{
    if(disposed)return;
    const instance=await createCinematic(element,fighterUrl,{onProgress:update,modelData});
    if(disposed){instance.dispose();return;}
    scene=instance;sceneRef.current=instance;
    instance.setProgress(latestProgress);
+   window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'ready'}));
    if(soundRef.current)instance.setSound(soundRef.current);
-  }).catch(()=>{if(disposed)return;element.dataset.failed='true';if(label.current)label.current.textContent='Discipline. Focus. Growth.';});
+  }).catch(()=>{if(disposed)return;window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'fallback'}));element.dataset.failed='true';if(label.current)label.current.textContent='Discipline. Focus. Growth.';});
   return()=>{disposed=true;controller.abort();cancelAnimationFrame(frame);media.revert();scene?.dispose();sceneRef.current=null;soundRef.current?.dispose();soundRef.current=null;};
  },[constrained,fullMotion]);
  return <div className="boxing-exhibit">

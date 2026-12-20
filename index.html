@@ -56,9 +56,91 @@
         }
       })();
     </script>
+    <style>
+      .ring-loader{--load-paper:#f7f5ef;--load-ink:#252925;--load-accent:#803d45;position:fixed;inset:0;z-index:1000;display:grid;place-items:center;min-height:100svh;padding: max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:var(--load-paper);color:var(--load-ink);font-family:ui-monospace,monospace;isolation:isolate}
+      [data-theme=dark] .ring-loader{--load-paper:#101010;--load-ink:#e7e3d9;--load-accent:#c69791}
+      .ring-loader[hidden]{display:none}.ring-loader::before{content:'';position:absolute;inset:22px;border:1px solid currentColor;opacity:.12;pointer-events:none}
+      .ring-loader__corner{position:absolute;top:max(44px,env(safe-area-inset-top));left:44px;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+      .ring-loader__content{width:min(100%,400px);text-align:center}.ring-loader__art{position:relative;display:grid;place-items:center;width:180px;height:180px;margin:0 auto 28px}
+      .ring-loader__art::before,.ring-loader__art::after{content:'';position:absolute;inset:12px;border:1px solid currentColor;opacity:.13;transform:rotate(45deg)}.ring-loader__art::after{inset:30px;transform:rotate(22deg)}
+      .ring-loader__glove{width:108px;height:108px;filter:none;transform:rotate(-12deg);transition:transform 280ms cubic-bezier(.2,.8,.2,1)}.ring-loader[data-beat='1'] .ring-loader__glove{transform:translate(7px,-4px) rotate(5deg)}
+      .ring-loader__impact{position:absolute;width:160px;height:160px;border:1px solid var(--load-accent);border-radius:50%;opacity:0;pointer-events:none}
+      .ring-loader__eyebrow{margin:0 0 12px;color:var(--load-accent);font-size:10px;letter-spacing:.2em;text-transform:uppercase}.ring-loader h1{margin:0;font:italic 500 clamp(38px,7vw,62px)/1.12 Georgia,serif;letter-spacing:-.05em}.ring-loader__status{margin:24px 0 12px;display:flex;justify-content:space-between;gap:12px;text-align:left;font-size:10px;line-height:1.5;letter-spacing:.04em}
+      .ring-loader progress{display:block;appearance:none;width:100%;height:2px;border:0;background:color-mix(in srgb,currentColor 14%,transparent);color:var(--load-accent)}.ring-loader progress::-webkit-progress-bar{background:color-mix(in srgb,var(--load-ink) 14%,transparent)}.ring-loader progress::-webkit-progress-value{background:var(--load-accent);transition:width 180ms ease-out}.ring-loader progress::-moz-progress-bar{background:var(--load-accent)}
+      .ring-loader button{min-height:44px;margin-top:28px;padding:10px 18px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:transparent;color:inherit;font:10px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer}.ring-loader button:focus-visible{outline:2px solid var(--load-accent);outline-offset:4px}.ring-loader button:active{transform:scale(.98)}.ring-loader__note{font-size:9px;line-height:1.6;opacity:.65;margin:12px 0 0}
+      .ring-loader.is-leaving{pointer-events:none;animation:ring-reveal 360ms cubic-bezier(.3,0,.2,1) both}@keyframes ring-reveal{to{transform:translateY(-102%);opacity:.8}}
+      @media(max-width:430px){.ring-loader__corner{top:40px;left:36px;font-size:9px}.ring-loader__content{max-width:290px}.ring-loader__art{width:150px;height:150px;margin-bottom:24px}.ring-loader__glove{width:92px;height:92px}}
+      @media(max-height:520px){.ring-loader__art{width:90px;height:90px;margin-bottom:12px}.ring-loader__glove{width:70px;height:70px}.ring-loader__status{margin-top:12px}.ring-loader button{margin-top:16px}.ring-loader__corner{top:32px;left:36px}}
+      @media(prefers-reduced-motion:reduce){.ring-loader{display:none}.ring-loader *{animation:none!important;transition:none!important}}
+    </style>
   </head>
   <body>
     <div id="root"></div>
+    <section class="ring-loader" id="ring-loader" aria-label="Preparing the boxing experience" hidden>
+      <span class="ring-loader__corner">Pruthviraj Gavhane / In your corner</span>
+      <div class="ring-loader__content">
+        <div class="ring-loader__art" aria-hidden="true">
+          <span class="ring-loader__impact"></span>
+          <svg class="ring-loader__glove" viewBox="0 0 40 40" fill="none"><path d="M8 25c-3-4-3-11 1-16 4-5 12-7 18-3 6 3 8 10 6 16l-5 7-15 3-5-7Z" fill="#7A101D" stroke="#481017" stroke-width="1.5"/><path d="M9 20c0-7 7-14 14-13 5 0 8 3 9 7-5-3-9-3-12-1-4 2-7 6-11 7Z" fill="#D84856"/><path d="M9 23c-2-2-5-2-6 1-1 4 2 9 7 10l5-5-6-6Z" fill="#AA2231" stroke="#5B101B" stroke-width="1.3"/><path d="M10 29c5-2 12-1 18-5l4 8c-6 5-13 7-21 5l-1-8Z" fill="#65111D" stroke="#3B0B13" stroke-width="1.4"/><path d="M12 30c5 0 11-1 16-4" stroke="#E5AA6B" stroke-width="2" stroke-linecap="round"/><path d="M15 8c5-3 10-2 13 1" stroke="#F2A2A4" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></svg>
+        </div>
+        <p class="ring-loader__eyebrow">Discipline. Focus. Intent.</p>
+        <h1>Every move matters.</h1>
+        <div class="ring-loader__status" role="status" aria-live="polite"><span id="ring-loader-status">Preparing your corner</span><span id="ring-loader-count">0 / 4 ready</span></div>
+        <progress id="ring-loader-progress" max="4" value="0" aria-label="Completed startup steps"></progress>
+        <button type="button" id="ring-loader-enter">Enter portfolio ↗</button>
+        <p class="ring-loader__note">The portfolio is always available.<br>The boxer joins when ready.</p>
+      </div>
+    </section>
+    <script>
+      (() => {
+        const loader = document.getElementById('ring-loader');
+        const root = document.getElementById('root');
+        const button = document.getElementById('ring-loader-enter');
+        const completed = new Set();
+        const labels = { app: 'Portfolio initialized', renderer: 'Motion engine loaded', model: 'Boxer downloaded', ready: 'Ready for your next move' };
+        let finished = false, timer;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let returning = false;
+        try { returning = sessionStorage.getItem('portfolio-boxing-ready-v1') === 'true'; } catch {}
+        const finish = (immediate = false) => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          root.inert = false;
+          const focused = document.activeElement === button;
+          if (immediate || loader.hidden) loader.remove();
+          else {
+            loader.classList.add('is-leaving');
+            loader.addEventListener('animationend', () => loader.remove(), { once: true });
+            setTimeout(() => loader.remove(), 500);
+          }
+          if (focused) { root.tabIndex = -1; root.focus({ preventScroll: true }); }
+          document.removeEventListener('keydown', escape);
+          reduced.removeEventListener('change', motionChanged);
+        };
+        const escape = event => { if (event.key === 'Escape') finish(); };
+        const motionChanged = () => { if (reduced.matches) finish(true); };
+        window.addEventListener('portfolio:loading', event => {
+          const step = event.detail;
+          if (step === 'ready') { try { sessionStorage.setItem('portfolio-boxing-ready-v1', 'true'); } catch {} }
+          if (finished) return;
+          if (step === 'fallback') { finish(); return; }
+          if (!Object.hasOwn(labels, step) || completed.has(step)) return;
+          completed.add(step);
+          document.getElementById('ring-loader-status').textContent = labels[step];
+          document.getElementById('ring-loader-count').textContent = `${completed.size} / 4 ready`;
+          document.getElementById('ring-loader-progress').value = completed.size;
+          loader.dataset.beat = String(completed.size % 2);
+          loader.querySelector('.ring-loader__impact').animate([{ transform:'scale(.65)', opacity:.4 }, { transform:'scale(1.25)', opacity:0 }], { duration:320, easing:'ease-out' });
+          if (step === 'ready') finish();
+        });
+        button.addEventListener('click', () => finish());
+        document.addEventListener('keydown', escape);
+        reduced.addEventListener('change', motionChanged);
+        if (returning || reduced.matches) finish(true);
+        else { loader.hidden = false; root.inert = true; timer = setTimeout(() => finish(), 4500); }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
