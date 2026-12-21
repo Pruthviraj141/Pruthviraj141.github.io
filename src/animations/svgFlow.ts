@@ -2,13 +2,19 @@
  * Every packet and trace uses the very same responsive paths as the drawing. */
 export function createSvgFlow(root: Element, packet: SVGCircleElement) {
   const edges=Array.from(root.querySelectorAll<SVGPathElement>('[data-flow-edge]'));
-  const lengths=edges.map(path=>path.getTotalLength());
+  // Fresh geometry avoids browser caches of a mounted path's previous `d` on resize.
+  const geometry=edges.map(path=>{const copy=document.createElementNS('http://www.w3.org/2000/svg','path');copy.setAttribute('d',path.getAttribute('d')!);return copy;});
+  const lengths=geometry.map(path=>path.getTotalLength());
   const cumulative=[0];
   lengths.forEach(length=>cumulative.push(cumulative[cumulative.length-1]+length));
   const total=cumulative[cumulative.length-1]||1;
   let heldAt:number|null=null;
   // Sampling avoids geometry reads in high-frequency scroll updates.
-  const samples=edges.map((path,i)=>Array.from({length:129},(_,j)=>path.getPointAtLength(lengths[i]*j/128)));
+  const samples=geometry.map((path,i)=>Array.from({length:129},(_,j)=>path.getPointAtLength(lengths[i]*j/128)));
+  root.querySelectorAll<SVGPathElement>('[data-flow-direction]').forEach((arrow,i)=>{
+    const a=geometry[i].getPointAtLength(lengths[i]*.5),b=geometry[i].getPointAtLength(lengths[i]*.5+1);
+    arrow.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`);
+  });
   return {
     hold:()=>{heldAt=window.scrollY;},
     canScroll:()=>{if(heldAt!==null&&Math.abs(window.scrollY-heldAt)<2)return false;heldAt=null;return true;},

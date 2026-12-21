@@ -7,6 +7,7 @@ import type { Project } from '../content/portfolio';
 import './WorkflowExhibit.css';
 import { markSrc, marks } from './EngineeringMap';
 import { createSvgFlow } from '../animations/svgFlow';
+import { matrixPoints,roundedConnection,labelLines } from '../animations/flowGeometry';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 const recognition = [
@@ -36,8 +37,8 @@ export function WorkflowExhibit({ project }: { project: Project; expanded?: bool
   const identity = identities[project.id as keyof typeof identities];
   const Icon = identity.icon;
   const symbols = [ScanLine, Network, Search, Layers, CloudUpload];
-  const points=stages.map((_,i)=>vertical?{x:22,y:25+i*49}:{x:40+i*520/(stages.length-1),y:29});
-  const edge=(i:number)=>`M${points[i].x} ${points[i].y} L${points[i+1].x} ${points[i+1].y}`;
+  const points=vertical?matrixPoints(stages.length):stages.map((_,i)=>({x:40+i*520/(stages.length-1),y:29}));
+  const edge=(i:number)=>roundedConnection(points[i],points[i+1]);
   useEffect(()=>{const media=matchMedia('(max-width: 680px)');const update=()=>setVertical(media.matches);media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
   useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setNear(true);observer.disconnect();}},{rootMargin:'200px'});
@@ -78,14 +79,15 @@ export function WorkflowExhibit({ project }: { project: Project; expanded?: bool
     <p className="workflow-thesis">{identity.line}</p>
     {!earlier && <img className="workflow-frame" src={near?`${import.meta.env.BASE_URL}workflows/${project.id}/${String(frame).padStart(2,'0')}.webp`:undefined} alt={`${project.name}: conceptual illustration of processing stages, not a product screenshot`} width="600" height="250" loading="lazy" onError={event=>{const image=event.currentTarget;if(image.dataset.fallback){image.style.visibility='hidden';return;}image.dataset.fallback='true';image.src=`${import.meta.env.BASE_URL}project-art/${project.id}.svg`;}} />}
     {project.id === 'signvision' && <div className="workflow-editions" aria-label="SignVision implementation"><button type="button" aria-pressed={!earlier} onClick={() => { setEarlier(false); setStep(0); }}>Translation</button><button type="button" aria-pressed={earlier} onClick={() => { setEarlier(true); setStep(0); }}>Original recognition</button></div>}
-    <div className="workflow-flow">
-      <svg viewBox={vertical?`0 0 300 ${stages.length*49}`:'0 0 600 60'} role="group" aria-label={`${project.name} workflow stages`}>
-      {points.slice(1).map((_,i)=><g key={i}><path d={edge(i)} className="workflow-flow-track"/><path d={edge(i)} className="workflow-flow-trace" data-flow-edge pathLength="1" strokeDasharray="1"/></g>)}
+    <div className={`workflow-flow${vertical?' workflow-matrix':''}`}>
+      <svg viewBox={vertical?`0 0 320 ${Math.ceil(stages.length/2)*96-8}`:'0 0 600 60'} role="group" aria-label={`${project.name} workflow stages`}>
+      {points.slice(1).map((_,i)=><g key={i}><path d={edge(i)} className="workflow-flow-track"/><path d={edge(i)} className="workflow-flow-trace" data-flow-edge pathLength="1" strokeDasharray="1"/>{vertical&&<path data-flow-direction className="flow-direction" d="M-4 -4 L0 0 L-4 4"/>}</g>)}
+      {vertical&&<circle className="workflow-flow-packet" r="4" cx="0" cy="0"/>}
       {stages.map((stage, index) => {
         const Symbol = symbols[index];
-        return <g key={stage.label} transform={`translate(${points[index].x} ${points[index].y})`} className="workflow-flow-node" role="button" tabIndex={0} aria-label={`${index+1}. ${stage.label}`} aria-pressed={step===index} onClick={()=>choose(index)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(index);}}}><rect x="-22" y="-22" width={vertical?290:44} height="44" fill="transparent"/><circle r="18"/><Symbol x="-9" y="-9" size={18} strokeWidth={1.4}/>{vertical&&<text x="34" y="4">{stage.label}</text>}</g>;
+        return <g key={stage.label} transform={`translate(${points[index].x} ${points[index].y})`} className="workflow-flow-node" role="button" tabIndex={0} aria-label={`${index+1}. ${stage.label}`} aria-pressed={step===index} onClick={()=>choose(index)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(index);}}}>{vertical?<><rect className="workflow-matrix-card" x="-66" y="-33" width="132" height="66" rx="8"/><text className="workflow-matrix-order" x="-54" y="-17">0{index+1}</text><Symbol x="43" y="-24" size={16} strokeWidth={1.4}/><text textAnchor="middle" y="6">{labelLines(stage.label,17).map((line,j)=><tspan key={j} x="0" dy={j?16:0}>{line}</tspan>)}</text></>:<><rect x="-22" y="-22" width="44" height="44" fill="transparent"/><circle r="18"/><Symbol x="-9" y="-9" size={18} strokeWidth={1.4}/></>}</g>;
       })}
-      <circle className="workflow-flow-packet" r="4" cx="0" cy="0"/>
+      {!vertical&&<circle className="workflow-flow-packet" r="4" cx="0" cy="0"/>}
       </svg>
       {!vertical&&<div className="workflow-flow-labels">{stages.map((stage,i)=><button type="button" key={stage.label} style={{left:`${points[i].x/6}%`}} aria-pressed={step===i} onClick={()=>choose(i)}>{stage.label}</button>)}</div>}
     </div>
