@@ -46,3 +46,5 @@ html[data-theme=dark]{--ink-muted:#b8b8b2;--line:#3b3b3b}.site-shell .project-bo
 @media(max-width:1023px){.activity-calendars{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.section.activity-chapter{padding-top:3rem;padding-bottom:3rem}.activity-section{--activity-cell:15px;--activity-gap:3px}.activity-section h2{margin-bottom:1.35rem}.activity-calendar{padding:1rem}.activity-calendar header a{font-size:1.15rem}.activity-calendar header span{font-size:.65rem}.activity-footer{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}.activity-footer .activity-legend{grid-row:1;justify-self:end}.activity-footer small{grid-row:2;white-space:normal}.activity-scroll{margin:.8rem 0 .95rem}}
 @media(prefers-reduced-motion:reduce){.activity-scroll{scroll-behavior:auto}}
+.journal-lead .text-link{min-height:44px;align-items:center}
+@media(max-width:680px){.journal-lead{margin-bottom:1.5rem}.recognition-intro>p:last-child{margin-bottom:1.8rem}.education-timeline{margin-top:2.2rem}.education-section,.recognition-section,.journal-section{padding-block:4rem}}

@@ -101,6 +101,9 @@ export function PortfolioPage() {
       gsap.utils.toArray<HTMLElement>('.achievement-row').forEach((row) => {
         gsap.fromTo(row, { x: 12, opacity: 0.9 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 75%', scrub: true } });
       });
+      gsap.utils.toArray<HTMLElement>('.article-row').forEach(row=>{
+        gsap.fromTo(row,{y:10,opacity:.9},{y:0,opacity:1,ease:'none',scrollTrigger:{trigger:row,start:'top 96%',end:'top 82%',scrub:true}});
+      });
       const divider = root.current?.querySelector<HTMLElement>('.liquid-divider svg');
       if (divider) gsap.fromTo(divider, { scaleY: 0.45, transformOrigin: 'bottom center' }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: divider, start: 'top bottom', end: 'bottom 55%', scrub: true } });
       const contact = root.current?.querySelector<HTMLElement>('.contact-inner');
@@ -227,7 +230,7 @@ export function PortfolioPage() {
         <section className="section journal-section" id="writing" aria-labelledby="writing-title">
           <div className="journal-lead" data-scroll-reveal><p className="section-label">Writing</p><h2 id="writing-title">Blogs</h2><p>Notes on projects and things I’m learning.</p><a className="text-link" href={profile.links.medium} target="_blank" rel="noreferrer"><MediumIcon width={16} height={16} /> Read all posts <ArrowUpRight size={16} /></a></div>
           <div className="article-list">
-            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal><span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small><MediumIcon className="social-brand-icon" width={13} height={13} /> Medium · {article.kind} · {article.date}</small><h3>{article.title}</h3></span><ArrowUpRight size={18} /></a>)}
+            {articles.map((article, index) => <a className="article-row" href={article.url} target="_blank" rel="noreferrer" key={article.title} data-scroll-reveal><span className="article-number">{String(index + 1).padStart(2, '0')}</span><span><small><MediumIcon className="social-brand-icon" width={13} height={13} /> Medium{article.kind.toLowerCase()!=='medium'?` · ${article.kind}`:''} · {article.date}</small><h3>{article.title}</h3></span><ArrowUpRight size={18} /></a>)}
           </div>
         </section>
 
