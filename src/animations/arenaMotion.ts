@@ -52,7 +52,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   const move = (e: PointerEvent) => {
     if (!press || press.id !== e.pointerId) return;
     const dx = e.clientX - press.x, dy = e.clientY - press.y;
-    if (!press.moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { press = null; return; }
+    if (!press.moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { press = null; go(Math.round(state.position)); return; }
     if (!press.moved && Math.abs(dx) < 7) return;
     press.moved = true; host.setPointerCapture(e.pointerId);
     const now = performance.now();

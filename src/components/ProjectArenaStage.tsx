@@ -11,7 +11,7 @@ export default function ProjectArenaStage() {
   const [active, setActive] = useState(0);
   const [loaded, setLoaded] = useState<number[]>([0, 1, 2, arenaProjects.length - 1, arenaProjects.length - 2]);
   const selected = arenaProjects[active];
-  const autoplay = useAutoBrowse(root, () => motion.current?.step(1, false, 1.1),6000,()=>motion.current?.pauseAutoplay());
+  const autoplay = useAutoBrowse(root, () => motion.current?.step(1, false, .9),2000,()=>motion.current?.pauseAutoplay());
   useEffect(() => {
     if (!host.current) return;
     motion.current = createArenaMotion(host.current, index => {
@@ -31,7 +31,7 @@ export default function ProjectArenaStage() {
         <div className="arena-card-caption"><span>{p.type}</span><strong>{p.name}</strong><span className="arena-card-number">{String(index + 1).padStart(2, '0')}</span></div>
       </button>)}
     </div>
-    <div className="arena-bottom"><div className="arena-description" aria-live="polite" aria-atomic="true"><span className="mono-label">{String(active + 1).padStart(2, '0')} / SELECTED PROJECT</span><h3>{selected.name}</h3><p>{selected.note}</p><div className="arena-stack">{art(selected.repo).technologies.map(t => <span key={t}>{t}</span>)}</div><a href={selected.repo} target="_blank" rel="noreferrer">Explore repository ↗</a></div>
+    <div className="arena-bottom"><div className="arena-description" aria-live={autoplay.paused?'polite':'off'} aria-atomic="true"><span className="mono-label">{String(active + 1).padStart(2, '0')} / SELECTED PROJECT</span><h3>{selected.name}</h3><p>{selected.note}</p><div className="arena-stack">{art(selected.repo).technologies.map(t => <span key={t}>{t}</span>)}</div><a href={selected.repo} target="_blank" rel="noreferrer">Explore repository ↗</a></div>
       <div className="arena-navigation"><div><button type="button" aria-label="Previous arena project" onClick={() => motion.current?.step(-1)}>←</button><span>{String(active + 1).padStart(2, '0')} / {arenaProjects.length}</span><button type="button" aria-label="Next arena project" onClick={() => motion.current?.step(1)}>→</button></div><small>Drag to explore · ← → to navigate</small></div></div>
     <p className="arena-art-note">Original conceptual artwork derived from repository source. Illustrations, not product screenshots.</p>
     <button type="button" className="autobrowse-control" aria-label={autoplay.paused?'Play automatic projects':'Pause automatic projects'} aria-pressed={!autoplay.paused} disabled={autoplay.reduced} onClick={autoplay.toggle}>{autoplay.reduced?'Automatic browsing off — reduced motion':autoplay.paused?'Play automatic browsing ▷':'Pause automatic browsing Ⅱ'}</button>

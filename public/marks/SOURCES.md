@@ -4,6 +4,7 @@ Technology marks used by the portfolio are stored locally so they work without a
 - Chroma symbol, cropped from the official color wordmark in the Chroma repository, `docs/assets/chroma-wordmark-color.png`.
 - Sentence Transformers mark: official Hugging Face `sentence-transformers` repository, `docs/img/logo.svg`.
 - Telegram mark: Simple Icons (CC0-1.0), recoloured to Telegram blue.
+- JavaScript, Next.js, Express, Zod, Tailwind CSS and GitHub Actions: Simple Icons v16.0.0 (CC0-1.0), self-hosted SVGs.
 - Concept marks for SQL, DSA, OOP, DBMS, RAG, REST APIs, and WebSockets: Material Design Icons SVGs (Apache-2.0), recoloured for contrast and quick recognition. These concepts do not have a single official product logo.
 - SignVision's SiGML, MediaPipe, NLP, and SVM pictograms are original illustrative marks created for this portfolio; they are not official product logos.
 

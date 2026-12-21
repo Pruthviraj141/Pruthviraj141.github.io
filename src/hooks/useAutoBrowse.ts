@@ -26,7 +26,7 @@ export function useAutoBrowse(root: RefObject<HTMLElement | null>, advance: () =
     const up = () => {pressing=false;schedule();};
     const blur = () => {queueMicrotask(schedule);};
     const preference = () => {setReduced(media.matches);schedule();};
-    const observer = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule();},{threshold:.25});
+    const observer = new IntersectionObserver(([entry])=>{visible=entry.intersectionRatio>=.25;schedule();},{threshold:[0,.25]});
     observer.observe(element);
     element.addEventListener('pointerenter',enter); element.addEventListener('pointerleave',leave);
     element.addEventListener('pointerdown',down); window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);

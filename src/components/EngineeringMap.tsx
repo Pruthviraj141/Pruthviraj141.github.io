@@ -19,6 +19,7 @@ export function EngineeringMap(props: SkillsProps) {
 }
 
 export const marks: Record<string, string> = {
+  JavaScript:'javascript',Express:'express',Zod:'zod','Next.js':'nextdotjs','Tailwind CSS':'tailwindcss','GitHub Actions':'githubactions',
   Java:'java','AWS EC2':'amazonwebservices','AWS S3':'amazonwebservices',Firestore:'firebase',
   Python: 'python', React: 'react', 'React Native': 'react', TypeScript: 'typescript',
   LangChain: 'langchain', LangGraph: 'langgraph', Qdrant:'qdrant', Redis:'redis', PyTorch: 'pytorch', FastAPI: 'fastapi',

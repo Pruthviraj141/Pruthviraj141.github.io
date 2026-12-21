@@ -5,6 +5,7 @@ import { createArenaMotion } from '../animations/arenaMotion';
 import { useAutoBrowse } from '../hooks/useAutoBrowse';
 import { marks, markSrc, type SkillsProps } from './EngineeringMap';
 import './SkillArena.css';
+import { skillDetails } from '../content/skillDetails';
 
 export default function SkillArena({toolkit,projects,labProjects}:SkillsProps){
   const scope=useRef<HTMLDivElement>(null);
@@ -20,11 +21,12 @@ function SkillOrbit({scope,layer,projects,labProjects}:{scope:RefObject<HTMLDivE
   const controller=useRef<ReturnType<typeof createArenaMotion>|null>(null);
   const [active,setActive]=useState(0);
   const skill=layer.technologies[active];
-  const autoplay=useAutoBrowse(scope,()=>controller.current?.step(1,false,.8),5000,()=>controller.current?.pauseAutoplay());
+  const autoplay=useAutoBrowse(scope,()=>controller.current?.step(1,false,.65),1000,()=>controller.current?.pauseAutoplay());
   useEffect(()=>{if(host.current)controller.current=createArenaMotion(host.current,setActive);return()=>{controller.current?.destroy();controller.current=null;};},[]);
   useGSAP(()=>{const media=gsap.matchMedia();media.add('(prefers-reduced-motion: no-preference)',()=>{gsap.fromTo(root.current,{opacity:.6},{opacity:1,duration:.28,clearProps:'opacity'});});return()=>media.revert();},{scope:root});
   // Match only recorded stack usage; category links remain available for broader toolkit claims.
-  const related=projects.filter(p=>p.stack.some(t=>t===skill||(skill==='SQLite'&&t.includes('SQLite'))));
+  const detail=skillDetails[skill];
+  const related=[...projects.filter(p=>p.stack.some(t=>t===skill||(skill==='SQLite'&&t.includes('SQLite')))||detail?.projects.includes(p.name)),...labProjects.filter(p=>detail?.projects.includes(p.name))];
   const categoryProjects=layer.projects.map(name=>projects.find(p=>p.name===name)??labProjects.find(p=>p.name===name)).filter((p):p is {name:string;repo:string}=>!!p);
   return <div className="skill-panel" id="skill-panel" role="tabpanel" aria-labelledby={`skill-tab-${layer.id}`} ref={root}>
     <div className="skill-panel-heading"><div><p className="mono-label">Skill Arena</p><h3>{layer.label}</h3><p>{layer.description}</p></div><span className="skill-counter">{String(active+1).padStart(2,'0')} / {layer.technologies.length}</span></div>
@@ -32,8 +34,10 @@ function SkillOrbit({scope,layer,projects,labProjects}:{scope:RefObject<HTMLDivE
       <div className="skill-orbit-line" aria-hidden="true"/>
       {layer.technologies.map((name,index)=><button type="button" className="skill-token" data-arena-card key={name} aria-pressed={index===active} tabIndex={index===active?0:-1} aria-label={`Select ${name}`} onClick={()=>controller.current?.select(index)}>{marks[name]?<img src={markSrc(marks[name])} alt="" width="48" height="48" draggable={false} loading="lazy"/>:<span className="skill-initial" aria-hidden="true">{name.slice(0,2)}</span>}<span>{name}</span></button>)}
     </div>
-    <div className="skill-controls"><button type="button" aria-label="Previous skill" onClick={()=>controller.current?.step(-1)}>←</button><div aria-live="polite"><strong>{skill}</strong></div><button type="button" aria-label="Next skill" onClick={()=>controller.current?.step(1)}>→</button><button type="button" className="autobrowse-control" disabled={autoplay.reduced} aria-label={autoplay.paused?'Play automatic skills':'Pause automatic skills'} aria-pressed={!autoplay.paused} onClick={autoplay.toggle}>{autoplay.paused?'Play ▷':'Pause Ⅱ'}</button></div>
+    <div className="skill-controls"><button type="button" aria-label="Previous skill" onClick={()=>controller.current?.step(-1)}>←</button><div><strong>{skill}</strong></div><button type="button" aria-label="Next skill" onClick={()=>controller.current?.step(1)}>→</button></div>
+    <p className="skill-description">{detail?.description??`${skill} · ${layer.description}`}</p>
     <div className="skill-connections"><p className="mono-label">{related.length?'Recorded stack connections':'Projects in this category'}</p><div>{(related.length?related:categoryProjects).map(p=><a href={p.repo} key={p.name} target="_blank" rel="noreferrer">{p.name} ↗</a>)}</div>{!related.length&&<p className="skill-qualification">Category connections; individual use of {skill} is not asserted by these links.</p>}</div>
     <details className="skill-directory"><summary>Browse every technology in this category</summary><div>{layer.technologies.map((name,index)=><button type="button" key={name} aria-pressed={index===active} onClick={()=>controller.current?.select(index,true)}>{name}</button>)}</div></details>
+    <details className="skill-directory motion-options"><summary>Automatic browsing preferences</summary><button type="button" disabled={autoplay.reduced} aria-pressed={!autoplay.paused} onClick={autoplay.toggle}>{autoplay.reduced?'Reduced motion enabled':autoplay.paused?'Enable automatic browsing':'Stop automatic browsing'}</button></details>
   </div>;
 }
