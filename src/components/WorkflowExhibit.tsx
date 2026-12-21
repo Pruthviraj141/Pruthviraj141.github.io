@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Database, Network, Search, ShieldCheck, Bookmark, Languages, CloudUpload, ScanLine, Layers } from 'lucide-react';
+import { Database, Network, Search, ShieldCheck, Bookmark, Languages, CloudUpload, ScanLine, Layers } from 'lucide-react';
 import type { Project } from '../content/portfolio';
 import './WorkflowExhibit.css';
 import { markSrc, marks } from './EngineeringMap';
+import { createSvgFlow } from '../animations/svgFlow';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 const recognition = [
@@ -22,7 +23,9 @@ const identities = {
 
 export function WorkflowExhibit({ project }: { project: Project; expanded?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
-  const timeline = useRef<gsap.core.Timeline | null>(null);
+  const selectProgress = useRef<((progress:number)=>void)|null>(null);
+  const flow = useRef<ReturnType<typeof createSvgFlow> | null>(null);
+  const [vertical,setVertical]=useState(()=>matchMedia('(max-width: 680px)').matches);
   const [step, setStep] = useState(0);
   const [frame, setFrame] = useState(0);
   const [earlier, setEarlier] = useState(false);
@@ -33,6 +36,9 @@ export function WorkflowExhibit({ project }: { project: Project; expanded?: bool
   const identity = identities[project.id as keyof typeof identities];
   const Icon = identity.icon;
   const symbols = [ScanLine, Network, Search, Layers, CloudUpload];
+  const points=stages.map((_,i)=>vertical?{x:22,y:25+i*49}:{x:40+i*520/(stages.length-1),y:29});
+  const edge=(i:number)=>`M${points[i].x} ${points[i].y} L${points[i+1].x} ${points[i+1].y}`;
+  useEffect(()=>{const media=matchMedia('(max-width: 680px)');const update=()=>setVertical(media.matches);media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
   useEffect(()=>{
     const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setNear(true);observer.disconnect();}},{rootMargin:'200px'});
     if(root.current)observer.observe(root.current);return()=>observer.disconnect();
@@ -42,41 +48,46 @@ export function WorkflowExhibit({ project }: { project: Project; expanded?: bool
     for(const offset of [-1,1,2]){const next=frame+offset;if(next<0||next>23||loadedFrames.current.has(next))continue;loadedFrames.current.add(next);const image=new Image();image.fetchPriority='low';image.src=`${import.meta.env.BASE_URL}workflows/${project.id}/${String(next).padStart(2,'0')}.webp`;}
   },[near,frame,project.id]);
   useGSAP(() => {
+    const packet=root.current?.querySelector<SVGCircleElement>('.workflow-flow-packet');
+    if(!root.current||!packet)return;
+    const driver=createSvgFlow(root.current,packet);flow.current=driver;
+    const progress={value:0};
+    const update=()=>{const nextStep=driver.render(progress.value),nextFrame=Math.round(progress.value*23);if(root.current)root.current.dataset.progress=String(progress.value);if(quantized.current.step!==nextStep){quantized.current.step=nextStep;setStep(nextStep);}if(quantized.current.frame!==nextFrame){quantized.current.frame=nextFrame;setFrame(nextFrame);}};
+    selectProgress.current=value=>{progress.value=value;update();};
+    update();
     const mm = gsap.matchMedia();
-    mm.add({motion:'(prefers-reduced-motion: no-preference)',tall:'(min-height: 800px)',desktop:'(min-width: 681px)'}, (context) => {
-      if(!context.conditions?.motion)return;
+    mm.add({motion:'(prefers-reduced-motion: no-preference)',reduced:'(prefers-reduced-motion: reduce)'}, (context) => {
       const exhibit = root.current?.closest<HTMLElement>('[data-project-feature]');
-      const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
+      if(context.conditions?.motion)ScrollTrigger.create({
         trigger: exhibit ?? root.current,
         start: 'top 65%',
         end: 'bottom 50%',
-        scrub: true,
         invalidateOnRefresh: true,
         refreshPriority: 4 - Number(project.number),
-        onRefresh: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}},
-        onUpdate: self => {if(root.current)root.current.dataset.progress=String(self.progress);const nextStep=Math.min(stages.length-1,Math.floor(self.progress*stages.length)),nextFrame=Math.round(self.progress*23);if(quantized.current.step!==nextStep){quantized.current.step=nextStep;setStep(nextStep);}if(quantized.current.frame!==nextFrame){quantized.current.frame=nextFrame;setFrame(nextFrame);}},
-      } });
-      timeline.current = scene;
-      scene.fromTo('.workflow-route', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
-      scene.fromTo('.workflow-packet', { y: 0 }, { y: 240, duration: 1 }, 0);
+        onRefresh: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}progress.value=self.progress;update();},
+        onUpdate:self=>{progress.value=self.progress;update();},
+      });
       // Keep every stage readable while only the packet and route are scrubbed.
-      return () => { timeline.current = null; };
     });
-    return () => mm.revert();
-  }, { scope: root, dependencies: [earlier], revertOnUpdate: true });
-  const choose = (index: number) => { const nextFrame=Math.round(index/Math.max(1,stages.length-1)*23);quantized.current={step:index,frame:nextFrame};timeline.current?.progress(index / Math.max(1, stages.length - 1));setStep(index);setFrame(nextFrame); };
+    return () => {mm.revert();flow.current=null;selectProgress.current=null;};
+  }, { scope: root, dependencies: [earlier,vertical], revertOnUpdate: true });
+  const choose = (index: number) => {selectProgress.current?.(flow.current?.stageProgress(index)??0);};
   return <div className={`workflow-exhibit workflow-${project.id}`} ref={root}>
     <div className="workflow-heading"><Icon size={25} strokeWidth={1.3} /><span>Workflow illustration</span><span>{project.number}</span></div>
     <h4>{identity.title}</h4>
     <p className="workflow-thesis">{identity.line}</p>
     {!earlier && <img className="workflow-frame" src={near?`${import.meta.env.BASE_URL}workflows/${project.id}/${String(frame).padStart(2,'0')}.webp`:undefined} alt={`${project.name}: conceptual illustration of processing stages, not a product screenshot`} width="600" height="250" loading="lazy" onError={event=>{const image=event.currentTarget;if(image.dataset.fallback){image.style.visibility='hidden';return;}image.dataset.fallback='true';image.src=`${import.meta.env.BASE_URL}project-art/${project.id}.svg`;}} />}
     {project.id === 'signvision' && <div className="workflow-editions" aria-label="SignVision implementation"><button type="button" aria-pressed={!earlier} onClick={() => { setEarlier(false); setStep(0); }}>Translation</button><button type="button" aria-pressed={earlier} onClick={() => { setEarlier(true); setStep(0); }}>Original recognition</button></div>}
-    <div className="workflow-construction">
-      <svg viewBox="0 0 40 280" preserveAspectRatio="none" className="workflow-spine" aria-hidden="true"><path d="M20 20 V260" className="workflow-track" /><path d="M20 20 V260" className="workflow-route" pathLength="1" strokeDasharray="1" /><circle className="workflow-packet" cx="20" cy="20" r="4" /></svg>
-      <ol className="workflow-stages">{stages.map((stage, index) => {
+    <div className="workflow-flow">
+      <svg viewBox={vertical?`0 0 300 ${stages.length*49}`:'0 0 600 60'} role="group" aria-label={`${project.name} workflow stages`}>
+      {points.slice(1).map((_,i)=><g key={i}><path d={edge(i)} className="workflow-flow-track"/><path d={edge(i)} className="workflow-flow-trace" data-flow-edge pathLength="1" strokeDasharray="1"/></g>)}
+      {stages.map((stage, index) => {
         const Symbol = symbols[index];
-        return <li key={stage.label} className="workflow-node" data-active={step === index} data-complete={index < step}><button type="button" aria-label={stage.label} title={stage.label} aria-pressed={step === index} onClick={() => choose(index)}><span className="workflow-order">0{index + 1}</span><Symbol size={18} strokeWidth={1.4} /><span>{stage.label}</span><ArrowRight size={16} /></button></li>;
-      })}</ol>
+        return <g key={stage.label} transform={`translate(${points[index].x} ${points[index].y})`} className="workflow-flow-node" role="button" tabIndex={0} aria-label={`${index+1}. ${stage.label}`} aria-pressed={step===index} onClick={()=>choose(index)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(index);}}}><rect x="-22" y="-22" width={vertical?290:44} height="44" fill="transparent"/><circle r="18"/><Symbol x="-9" y="-9" size={18} strokeWidth={1.4}/>{vertical&&<text x="34" y="4">{stage.label}</text>}</g>;
+      })}
+      <circle className="workflow-flow-packet" r="4" cx="0" cy="0"/>
+      </svg>
+      {!vertical&&<div className="workflow-flow-labels">{stages.map((stage,i)=><button type="button" key={stage.label} style={{left:`${points[i].x/6}%`}} aria-pressed={step===i} onClick={()=>choose(i)}>{stage.label}</button>)}</div>}
     </div>
     <div className="workflow-explanation"><span>0{step + 1} / {stages[step].label}</span><p>{stages[step].detail}</p></div>
     <div className="workflow-technologies">{identity.marks.map(mark => <span key={mark}>{marks[mark]&&<img src={markSrc(marks[mark])} width="22" height="22" alt="" loading="lazy"/>}{mark}</span>)}</div>

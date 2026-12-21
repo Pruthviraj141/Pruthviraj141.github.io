@@ -2,16 +2,17 @@ import { useRef, useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import type { Project } from '../content/portfolio';
 import { walkthroughs, type Walkthrough } from '../content/walkthroughs';
-import { motion, reduceMotion } from '../config/motion';
+import { motion } from '../config/motion';
+import { createSvgFlow } from '../animations/svgFlow';
 import './ArchitectureDemo.css';
-gsap.registerPlugin(useGSAP, MotionPathPlugin, ScrollTrigger);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrough }) {
   const root = useRef<HTMLDivElement>(null), packet = useRef<SVGCircleElement>(null);
-  const timeline = useRef<gsap.core.Timeline | null>(null);
+  const selectProgress=useRef<((progress:number)=>void)|null>(null);
+  const flow=useRef<ReturnType<typeof createSvgFlow>|null>(null);
   const [step, setStep] = useState(0);
   const activeStep = useRef(0);
   const [vertical, setVertical] = useState(() => matchMedia(motion.mobile).matches);
@@ -24,33 +25,32 @@ function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrou
     media.add({mobile:motion.mobile,desktop:'(min-width: 681px)',reduced:motion.reduced},context=>{
       setVertical(Boolean(context.conditions?.mobile));
     });
-    return ()=>{media.revert();timeline.current?.kill();};
+    return ()=>media.revert();
   },{scope:root});
   useGSAP(() => {
     const media=gsap.matchMedia();
     media.add({motion:'(prefers-reduced-motion: no-preference)',reduced:motion.reduced},context=>{
-      const tl=gsap.timeline({paused:true,onUpdate:()=>{
-        if(root.current)root.current.dataset.progress=String(tl.progress());
-        const next=Math.round(tl.progress()*(stages.length-1));
+      if(!root.current||!packet.current)return;
+      const driver=createSvgFlow(root.current,packet.current);flow.current=driver;
+      const progress={value:0};
+      const update=()=>{
+        if(root.current)root.current.dataset.progress=String(progress.value);
+        const next=driver.render(progress.value);
         if(next!==activeStep.current){activeStep.current=next;setStep(next);}
-      }});
-      timeline.current=tl;
+      };
+      selectProgress.current=value=>{progress.value=value;update();};
       activeStep.current=0;setStep(0);
-      gsap.set(packet.current,{x:points[0].x,y:points[0].y});
-      const traces=root.current?.querySelectorAll<SVGPathElement>('[data-flow-edge]');
-      points.slice(1).forEach((_,i)=>{
-        tl.to(packet.current,{duration:1,ease:'none',motionPath:{path:edge(i),autoRotate:false}},i);
-        if(traces?.[i])tl.fromTo(traces[i],{strokeDashoffset:1},{strokeDashoffset:0,duration:1,ease:'none'},i);
-      });
+      driver.render(0);
       if(context.conditions?.motion)ScrollTrigger.create({
-        trigger:root.current,start:'top 65%',end:'bottom 40%',scrub:true,animation:tl,invalidateOnRefresh:true,
-        onRefresh:self=>{if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}},
+        trigger:root.current,start:'top 65%',end:'bottom 40%',invalidateOnRefresh:true,
+        onRefresh:self=>{if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}progress.value=self.progress;update();},
+        onUpdate:self=>{progress.value=self.progress;update();},
       });
-      return()=>{timeline.current=null;};
+      return()=>{selectProgress.current=null;flow.current=null;};
     });
     return()=>media.revert();
   },{scope:root,dependencies:[vertical,scenario],revertOnUpdate:true});
-  const choose=(next:number)=>{timeline.current?.progress(next/(stages.length-1));activeStep.current=next;setStep(next);};
+  const choose=(next:number)=>{selectProgress.current?.(flow.current?.stageProgress(next)??0);};
   return <div ref={root} className={`exhibition-pipeline exhibition-${project.id}`}>
     <p className="simulation-example">Illustrative input: {scenario.example}</p>
     <div className="architecture-body"><div className="architecture-visual"><svg className="pipeline-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${project.name} illustrative processing stages`}>

@@ -31,5 +31,4 @@
 .autobrowse-control{min-height:44px;padding:8px 12px;border:1px solid var(--line);color:var(--ink-muted);font-size:11px;cursor:pointer;margin-bottom:16px}.autobrowse-control:disabled{cursor:default;opacity:.7}
 .education-timeline{--timeline-progress:100%}
 html[data-smooth-scroll=true]{scroll-behavior:auto}
-.workflow-node{opacity:1;transform:none}
 @media(max-width:680px){.exhibition-shell,.exhibition-placeholder{min-height:850px}.architecture-body{gap:0}.architecture-visual svg.pipeline-map{max-width:300px}.architecture-detail{min-height:200px}.simulation-playback.scroll-walkthrough-note{padding:14px 0}.scroll-walkthrough-note>span{order:0}.scroll-walkthrough-note>a{margin-left:0}}
