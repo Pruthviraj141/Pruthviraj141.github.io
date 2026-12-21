@@ -1,0 +1,36 @@
+import { useEffect, useRef, useState } from 'react';
+import { arenaProjects } from './ProjectArena';
+import { createArenaMotion } from '../animations/arenaMotion';
+import artwork from '../content/project-artwork.json';
+
+export default function ProjectArenaStage() {
+  const host = useRef<HTMLDivElement>(null);
+  const motion = useRef<ReturnType<typeof createArenaMotion> | null>(null);
+  const [active, setActive] = useState(0);
+  const [loaded, setLoaded] = useState<number[]>([0, 1, 2, arenaProjects.length - 1, arenaProjects.length - 2]);
+  const selected = arenaProjects[active];
+  useEffect(() => {
+    if (!host.current) return;
+    motion.current = createArenaMotion(host.current, index => {
+      setActive(index);
+      setLoaded(previous => [...new Set([...previous, ...[-2,-1,0,1,2].map(offset => (index + offset + arenaProjects.length) % arenaProjects.length)])]);
+    });
+    return () => { motion.current?.destroy(); motion.current = null; };
+  }, []);
+  const art = (repo: string) => artwork.find(a => a.repo === repo)!;
+  return <div className="project-arena">
+    <div className="arena-topline"><span>THE PROJECT COLLECTION</span><a href="#arena-all" onClick={() => { const directory = document.getElementById('arena-all'); if (directory instanceof HTMLDetailsElement) directory.open = true; }}>Browse all {arenaProjects.length} projects ↓</a></div>
+    <div className="arena-stage" ref={host} role="group" aria-roledescription="carousel" aria-label="Project Arena" tabIndex={0}
+      onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); motion.current?.step(e.key === 'ArrowRight' ? 1 : -1, true); } if(e.key === 'Home') { e.preventDefault(); motion.current?.select(0, true); } if(e.key === 'End') { e.preventDefault(); motion.current?.select(arenaProjects.length - 1, true); } }}>
+      <div className="arena-orbit" aria-hidden="true" />
+      {arenaProjects.map((p, index) => <button type="button" data-arena-card className="arena-card" key={p.repo} aria-label={`Select ${p.name}`} aria-pressed={index === active} tabIndex={index === active ? 0 : -1} onClick={() => motion.current?.select(index)}>
+        <div className="arena-card-art">{loaded.includes(index) && <img src={`${import.meta.env.BASE_URL}project-art/${art(p.repo).id}.svg`} alt="" width="800" height="560" decoding="async" draggable={false} />}</div>
+        <div className="arena-card-caption"><span>{p.type}</span><strong>{p.name}</strong><span className="arena-card-number">{String(index + 1).padStart(2, '0')}</span></div>
+      </button>)}
+    </div>
+    <div className="arena-bottom"><div className="arena-description" aria-live="polite" aria-atomic="true"><span className="mono-label">{String(active + 1).padStart(2, '0')} / SELECTED PROJECT</span><h3>{selected.name}</h3><p>{selected.note}</p><div className="arena-stack">{art(selected.repo).technologies.map(t => <span key={t}>{t}</span>)}</div><a href={selected.repo} target="_blank" rel="noreferrer">Explore repository ↗</a></div>
+      <div className="arena-navigation"><div><button type="button" aria-label="Previous arena project" onClick={() => motion.current?.step(-1)}>←</button><span>{String(active + 1).padStart(2, '0')} / {arenaProjects.length}</span><button type="button" aria-label="Next arena project" onClick={() => motion.current?.step(1)}>→</button></div><small>Drag to explore · ← → to navigate</small></div></div>
+    <p className="arena-art-note">Original conceptual artwork derived from repository source. Illustrations, not product screenshots.</p>
+    <details id="arena-all" className="arena-directory"><summary>All projects <span>{arenaProjects.length} experiments & builds</span></summary><div>{arenaProjects.map((p,index) => <div key={p.repo}><button type="button" aria-pressed={index === active} onClick={() => { motion.current?.select(index); host.current?.focus({ preventScroll: true }); }}>{String(index+1).padStart(2,'0')}<span>{p.name}</span></button><a href={p.repo} target="_blank" rel="noreferrer" aria-label={`${p.name} repository`}>GitHub ↗</a></div>)}</div></details>
+  </div>;
+}

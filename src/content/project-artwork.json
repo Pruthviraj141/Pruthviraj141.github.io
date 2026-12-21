@@ -1,0 +1,384 @@
+[
+  {
+    "id": "blucare",
+    "repo": "https://github.com/Pruthviraj141/Blu-Care",
+    "headline": "Evidence before answers",
+    "technologies": [
+      "LangGraph",
+      "Qdrant",
+      "Redis"
+    ],
+    "motif": "medical",
+    "commit": "105b4b35dd6407af2c1110cb1ea95818529ab447",
+    "evidence": [
+      {
+        "path": "app/main.py",
+        "url": "https://github.com/Pruthviraj141/Blu-Care/blob/105b4b35dd6407af2c1110cb1ea95818529ab447/app/main.py"
+      },
+      {
+        "path": "app/rag/retrieval_service.py",
+        "url": "https://github.com/Pruthviraj141/Blu-Care/blob/105b4b35dd6407af2c1110cb1ea95818529ab447/app/rag/retrieval_service.py"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "signvision",
+    "repo": "https://github.com/Pruthviraj141/Signvision",
+    "headline": "Meaning into movement",
+    "technologies": [
+      "React Native",
+      "SiGML",
+      "Python"
+    ],
+    "motif": "hand",
+    "commit": "a7c9f89f87b27aadeb6d739a52309b42203461e9",
+    "evidence": [
+      {
+        "path": "Application/src/services/sigmlCompiler.ts",
+        "url": "https://github.com/Pruthviraj141/Signvision/blob/a7c9f89f87b27aadeb6d739a52309b42203461e9/Application/src/services/sigmlCompiler.ts"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "bookmymark",
+    "repo": "https://github.com/Pruthviraj141/BookMyMark",
+    "headline": "Capture. Keep. Rediscover.",
+    "technologies": [
+      "React",
+      "SQLite",
+      "Supabase"
+    ],
+    "motif": "bookmark",
+    "commit": "663bd11615e20046f56c7781d7218c14f051d468",
+    "evidence": [
+      {
+        "path": "backend/src/database/schema.ts",
+        "url": "https://github.com/Pruthviraj141/BookMyMark/blob/663bd11615e20046f56c7781d7218c14f051d468/backend/src/database/schema.ts"
+      },
+      {
+        "path": "backend/README.md",
+        "url": "https://github.com/Pruthviraj141/BookMyMark/blob/663bd11615e20046f56c7781d7218c14f051d468/backend/README.md"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "medbill",
+    "repo": "https://github.com/Pruthviraj141/MedBill",
+    "headline": "A receipt of resilience",
+    "technologies": [
+      "SQLite",
+      "Hono",
+      "Cloudflare D1"
+    ],
+    "motif": "receipt",
+    "commit": "a9782ee9c78c6ceeb13a1d9f0faa027c7f52874f",
+    "evidence": [
+      {
+        "path": "backend/src/routes/orders.ts",
+        "url": "https://github.com/Pruthviraj141/MedBill/blob/a9782ee9c78c6ceeb13a1d9f0faa027c7f52874f/backend/src/routes/orders.ts"
+      },
+      {
+        "path": "backend/src/routes/sync.ts",
+        "url": "https://github.com/Pruthviraj141/MedBill/blob/a9782ee9c78c6ceeb13a1d9f0faa027c7f52874f/backend/src/routes/sync.ts"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "writerflow",
+    "repo": "https://github.com/Pruthviraj141/Collaborative-Editor",
+    "headline": "Many minds. One document.",
+    "technologies": [
+      "Yjs",
+      "Hocuspocus",
+      "Supabase"
+    ],
+    "motif": "document",
+    "commit": "d7e15b1c9c676b2ccfba0824b86d6e2f7b61b106",
+    "evidence": [
+      {
+        "path": "app/api/documents/[id]/yjs-state/route.ts",
+        "url": "https://github.com/Pruthviraj141/Collaborative-Editor/blob/d7e15b1c9c676b2ccfba0824b86d6e2f7b61b106/app/api/documents/[id]/yjs-state/route.ts"
+      },
+      {
+        "path": "package.json",
+        "url": "https://github.com/Pruthviraj141/Collaborative-Editor/blob/d7e15b1c9c676b2ccfba0824b86d6e2f7b61b106/package.json"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "interviewbot",
+    "repo": "https://github.com/Pruthviraj141/Telegram-Interview-prep-bot",
+    "headline": "Practice with intention",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "Telegram"
+    ],
+    "motif": "orbit",
+    "commit": "c4413f88bcbfbdc7eb154a47b26af46928b6c365",
+    "evidence": [
+      {
+        "path": "app/bot.py",
+        "url": "https://github.com/Pruthviraj141/Telegram-Interview-prep-bot/blob/c4413f88bcbfbdc7eb154a47b26af46928b6c365/app/bot.py"
+      },
+      {
+        "path": "app/services/adaptive_learning_service.py",
+        "url": "https://github.com/Pruthviraj141/Telegram-Interview-prep-bot/blob/c4413f88bcbfbdc7eb154a47b26af46928b6c365/app/services/adaptive_learning_service.py"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "markyourday",
+    "repo": "https://github.com/Pruthviraj141/Tasks",
+    "headline": "Make room for the day",
+    "technologies": [
+      "React",
+      "Capacitor",
+      "SQLite"
+    ],
+    "motif": "tasks",
+    "commit": "e59a0a5cae377f121c1b6d46da7b9fc44243d2d1",
+    "evidence": [
+      {
+        "path": "package.json",
+        "url": "https://github.com/Pruthviraj141/Tasks/blob/e59a0a5cae377f121c1b6d46da7b9fc44243d2d1/package.json"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "warimitra",
+    "repo": "https://github.com/Pruthviraj141/WariMitra",
+    "headline": "Finding a helping hand",
+    "technologies": [
+      "Express",
+      "MongoDB",
+      "Socket.IO"
+    ],
+    "motif": "map",
+    "commit": "db423e401ebcccf4dfef8efd814fc01903a74ec3",
+    "evidence": [
+      {
+        "path": "core-api/src/routes/camps.ts",
+        "url": "https://github.com/Pruthviraj141/WariMitra/blob/db423e401ebcccf4dfef8efd814fc01903a74ec3/core-api/src/routes/camps.ts"
+      },
+      {
+        "path": "core-api/package.json",
+        "url": "https://github.com/Pruthviraj141/WariMitra/blob/db423e401ebcccf4dfef8efd814fc01903a74ec3/core-api/package.json"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "replypilot",
+    "repo": "https://github.com/Pruthviraj141/ReplyPilot",
+    "headline": "A considered response",
+    "technologies": [
+      "TypeScript",
+      "Express",
+      "OpenAI SDK"
+    ],
+    "motif": "reply",
+    "commit": "3e75619ed924f5f802f54f14fb2343e2ed330059",
+    "evidence": [
+      {
+        "path": "backend/src/controllers/generateController.ts",
+        "url": "https://github.com/Pruthviraj141/ReplyPilot/blob/3e75619ed924f5f802f54f14fb2343e2ed330059/backend/src/controllers/generateController.ts"
+      },
+      {
+        "path": "backend/package.json",
+        "url": "https://github.com/Pruthviraj141/ReplyPilot/blob/3e75619ed924f5f802f54f14fb2343e2ed330059/backend/package.json"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "trackmyclass",
+    "repo": "https://github.com/Pruthviraj141/TrackMyClass",
+    "headline": "Presence, recognised",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "PyTorch"
+    ],
+    "motif": "face",
+    "commit": "dc04bd5721f211cad7b56b50a7d228714b31f479",
+    "evidence": [
+      {
+        "path": "backend/api/routes/attendance.py",
+        "url": "https://github.com/Pruthviraj141/TrackMyClass/blob/dc04bd5721f211cad7b56b50a7d228714b31f479/backend/api/routes/attendance.py"
+      },
+      {
+        "path": "README.md",
+        "url": "https://github.com/Pruthviraj141/TrackMyClass/blob/dc04bd5721f211cad7b56b50a7d228714b31f479/README.md"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "cyberfusion",
+    "repo": "https://github.com/Pruthviraj141/HoneyWell-Hackathon-",
+    "headline": "Signals in the noise",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "React"
+    ],
+    "motif": "radar",
+    "commit": "f9417b44746e1de4ead77fb3c3400a6cf4890960",
+    "evidence": [
+      {
+        "path": "api.py",
+        "url": "https://github.com/Pruthviraj141/HoneyWell-Hackathon-/blob/f9417b44746e1de4ead77fb3c3400a6cf4890960/api.py"
+      },
+      {
+        "path": "src/fusion_engine.py",
+        "url": "https://github.com/Pruthviraj141/HoneyWell-Hackathon-/blob/f9417b44746e1de4ead77fb3c3400a6cf4890960/src/fusion_engine.py"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "bhashatalk",
+    "repo": "https://github.com/Pruthviraj141/bhashatalk",
+    "headline": "Across languages",
+    "technologies": [
+      "FastAPI",
+      "WebSocket",
+      "Firestore"
+    ],
+    "motif": "chat",
+    "commit": "1c9eaeb7d8b72343378fdb82e8d20773e352dd74",
+    "evidence": [
+      {
+        "path": "backend/app/api/deps/services.py",
+        "url": "https://github.com/Pruthviraj141/bhashatalk/blob/1c9eaeb7d8b72343378fdb82e8d20773e352dd74/backend/app/api/deps/services.py"
+      },
+      {
+        "path": "backend/app/api/routes/chat.py",
+        "url": "https://github.com/Pruthviraj141/bhashatalk/blob/1c9eaeb7d8b72343378fdb82e8d20773e352dd74/backend/app/api/routes/chat.py"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "ocr",
+    "repo": "https://github.com/Pruthviraj141/OCR-engine",
+    "headline": "From page to text",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "Indra OCR"
+    ],
+    "motif": "scan",
+    "commit": "17dfb67b2d8d80f2789723ac1a7b0c031e253af4",
+    "evidence": [
+      {
+        "path": "main.py",
+        "url": "https://github.com/Pruthviraj141/OCR-engine/blob/17dfb67b2d8d80f2789723ac1a7b0c031e253af4/main.py"
+      },
+      {
+        "path": "requirements.txt",
+        "url": "https://github.com/Pruthviraj141/OCR-engine/blob/17dfb67b2d8d80f2789723ac1a7b0c031e253af4/requirements.txt"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "websiteapk",
+    "repo": "https://github.com/Pruthviraj141/website-to-apk",
+    "headline": "From URL to Android",
+    "technologies": [
+      "Android WebView",
+      "Gradle",
+      "GitHub Actions"
+    ],
+    "motif": "build",
+    "commit": "7a188cd84e89439790e5f261825dcef0b88c6fe1",
+    "evidence": [
+      {
+        "path": ".github/workflows/build.yml",
+        "url": "https://github.com/Pruthviraj141/website-to-apk/blob/7a188cd84e89439790e5f261825dcef0b88c6fe1/.github/workflows/build.yml"
+      },
+      {
+        "path": "app/src/main/java/com/website/apk/MainActivity.java",
+        "url": "https://github.com/Pruthviraj141/website-to-apk/blob/7a188cd84e89439790e5f261825dcef0b88c6fe1/app/src/main/java/com/website/apk/MainActivity.java"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "fruitslice",
+    "repo": "https://github.com/Pruthviraj141/Python-FruitSlice",
+    "headline": "Movement becomes play",
+    "technologies": [
+      "Python",
+      "MediaPipe",
+      "Pygame"
+    ],
+    "motif": "fruit",
+    "commit": "97a43e8c8fd67811159b20fa1d9a6250033e0f61",
+    "evidence": [
+      {
+        "path": "main.py",
+        "url": "https://github.com/Pruthviraj141/Python-FruitSlice/blob/97a43e8c8fd67811159b20fa1d9a6250033e0f61/main.py"
+      },
+      {
+        "path": "requirements.txt",
+        "url": "https://github.com/Pruthviraj141/Python-FruitSlice/blob/97a43e8c8fd67811159b20fa1d9a6250033e0f61/requirements.txt"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "mockinterview",
+    "repo": "https://github.com/Pruthviraj141/Mock-Interview-Platform",
+    "headline": "A space to prepare",
+    "technologies": [
+      "FastAPI",
+      "Next.js",
+      "SQLAlchemy"
+    ],
+    "motif": "audio",
+    "commit": "e41dbd6bec56bdbcda071c4ac1235ff58a36064e",
+    "evidence": [
+      {
+        "path": "apps/api/app/services/evaluation/analytics.py",
+        "url": "https://github.com/Pruthviraj141/Mock-Interview-Platform/blob/e41dbd6bec56bdbcda071c4ac1235ff58a36064e/apps/api/app/services/evaluation/analytics.py"
+      },
+      {
+        "path": "apps/web/package.json",
+        "url": "https://github.com/Pruthviraj141/Mock-Interview-Platform/blob/e41dbd6bec56bdbcda071c4ac1235ff58a36064e/apps/web/package.json"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  },
+  {
+    "id": "mindora",
+    "repo": "https://github.com/Pruthviraj141/Mindora-project",
+    "headline": "A conversation experiment",
+    "technologies": [
+      "Python",
+      "Notebook"
+    ],
+    "motif": "mind",
+    "commit": "1e1735bbb930b6d209b53053a4958b758378c2a4",
+    "evidence": [
+      {
+        "path": "Copy_of_Mindora_ChatBot.ipynb",
+        "url": "https://github.com/Pruthviraj141/Mindora-project/blob/1e1735bbb930b6d209b53053a4958b758378c2a4/Copy_of_Mindora_ChatBot.ipynb"
+      },
+      {
+        "path": "MH_chatbot.ipynb",
+        "url": "https://github.com/Pruthviraj141/Mindora-project/blob/1e1735bbb930b6d209b53053a4958b758378c2a4/MH_chatbot.ipynb"
+      }
+    ],
+    "scope": "Conceptual visual metaphor; source inspected, application not executed."
+  }
+]

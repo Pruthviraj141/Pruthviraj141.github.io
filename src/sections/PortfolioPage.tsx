@@ -228,7 +228,7 @@ export function PortfolioPage() {
 
         <section className="section lab-section" id="lab" aria-labelledby="lab-title">
           <div className="section-heading" data-scroll-reveal>
-            <div><p className="section-label">Engineering lab</p><h2 id="lab-title">Project Archive</h2></div>
+            <div><p className="section-label">Engineering lab</p><h2 id="lab-title">Project Arena</h2></div>
             <p className="section-lede">More apps, tools and experiments.</p>
           </div>
           <ProjectArchive />

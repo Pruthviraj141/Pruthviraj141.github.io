@@ -4,10 +4,10 @@ import Lenis from 'lenis';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import activity from '../content/activity.json';
-import { labProjects } from '../content/portfolio';
 import 'lenis/dist/lenis.css';
 import { HERO_VARIANT } from '../content/hero';
 import { attachScrollControl, getScrollSettings } from '../config/scroll';
+import { ProjectArena } from './ProjectArena';
 
 export function ScrollCoordinator(){
   useEffect(()=>{
@@ -40,11 +40,7 @@ export function TypingIntro(){
  useEffect(()=>{if(HERO_VARIANT==='boxing'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let phrase=0,count=0,deleting=false,timer:ReturnType<typeof setTimeout>;const run=()=>{if(!span.current)return;if(document.hidden){timer=setTimeout(run,500);return;}const text=phrases[phrase];count+=deleting?-1:1;span.current.textContent=text.slice(0,count);let delay=deleting?32:62;if(count===text.length){deleting=true;delay=1800;}if(count===0){deleting=false;phrase=(phrase+1)%phrases.length;delay=300;}timer=setTimeout(run,delay);};timer=setTimeout(run,300);return()=>clearTimeout(timer);},[]);
  return <p className="typing-intro" aria-label={phrases[0]}><span ref={span} data-boxing-phrase={HERO_VARIANT==='boxing'?'':undefined} aria-hidden="true">{phrases[0]}</span><i aria-hidden="true" /></p>;
 }
-export function ProjectArchive(){
- const track=useRef<HTMLDivElement>(null);const [index,setIndex]=useState(0);const ordered=[...labProjects].sort((a,b)=>Number(b.name==='Website to APK')-Number(a.name==='Website to APK'));const drag=useRef<{x:number;left:number}|null>(null);
- const go=(n:number)=>{const el=track.current;if(!el)return;el.children[Math.max(0,Math.min(n,ordered.length-1))]?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'nearest',inline:'start'});};
- return <div className="archive-carousel"><div className="archive-track" ref={track} tabIndex={0} aria-label="Project Archive" onKeyDown={e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));}}} onPointerDown={e=>{if(e.pointerType==='mouse'){drag.current={x:e.clientX,left:e.currentTarget.scrollLeft};}}} onPointerMove={e=>{if(drag.current&&e.buttons===1)e.currentTarget.scrollLeft=drag.current.left+drag.current.x-e.clientX;}} onPointerUp={()=>{drag.current=null;}} onPointerLeave={()=>{drag.current=null;}} onScroll={e=>{const el=e.currentTarget;setIndex(Math.round(el.scrollLeft/((el.children[0] as HTMLElement).offsetWidth+24)));}}>{ordered.map((p,i)=><article className="archive-card" key={p.name}><span className="mono-label">{String(i+1).padStart(2,'0')} / {p.type}</span><h3>{p.name}</h3><p>{p.note}</p><a href={p.repo} target="_blank" rel="noreferrer" draggable={false}>View repository ↗</a></article>)}</div><div className="archive-controls"><button onClick={()=>go(index-1)} disabled={index===0} aria-label="Previous project">←</button><span>{String(index+1).padStart(2,'0')} / {ordered.length}</span><progress value={index+1} max={ordered.length} aria-label="Archive position"/><button onClick={()=>go(index+1)} disabled={index>=ordered.length-1} aria-label="Next project">→</button></div></div>;
-}
+export function ProjectArchive(){ return <ProjectArena />; }
 function calendarMonths(days: {date:string;count:number}[]){
  const labels:{label:string;column:number}[]=[];
  let previous='';
