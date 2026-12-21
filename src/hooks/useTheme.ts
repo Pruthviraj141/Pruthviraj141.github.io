@@ -1,5 +1,6 @@
 import { flushSync } from 'react-dom';
 import { useCallback, useState } from 'react';
+import { jumpToPosition } from '../config/scroll';
 
 export type Theme = 'light' | 'dark';
 
@@ -69,7 +70,7 @@ export function useTheme() {
     const y = rect ? rect.top + rect.height / 2 : 32;
     const scrollTop = window.scrollY;
     const restoreScroll = () => {
-      window.scrollTo({ top: scrollTop, left: 0, behavior: 'auto' });
+      jumpToPosition(scrollTop);
     };
     root.style.setProperty('--ink-from', polygonAroundPoint(x, y, window.innerWidth, window.innerHeight));
     root.style.setProperty('--ink-to', viewportPolygon);

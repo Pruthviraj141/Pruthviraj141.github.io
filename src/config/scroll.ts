@@ -11,7 +11,7 @@ export const scrollPresets = {
 type Preset = keyof typeof scrollPresets;
 type Settings = { preset: Preset | 'custom'; speed: number; smoothness: number };
 const storageKey = 'portfolio-scroll-settings';
-const defaults: Settings = { preset: 'cinematic', ...scrollPresets.cinematic };
+const defaults: Settings = { preset: 'balanced', ...scrollPresets.balanced };
 const valid = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
 
@@ -27,6 +27,11 @@ function load(): Settings {
 
 let settings = load();
 let activeLenis: Lenis | null = null;
+export function jumpToPosition(top: number) {
+  if (!Number.isFinite(top)) return;
+  if (activeLenis) activeLenis.scrollTo(top, { immediate: true, force: true });
+  else window.scrollTo({top,behavior:'instant'});
+}
 const status = () => ({ ...settings, active: activeLenis !== null, touch: 'native', reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
 function apply(next: Settings) {
   settings = next;
@@ -36,6 +41,7 @@ function apply(next: Settings) {
 }
 
 export const scrollControl = {
+  scrollTo: jumpToPosition,
   preset(name: Preset) {
     if (!(name in scrollPresets)) throw new RangeError(`Unknown scroll preset: ${name}`);
     return apply({ preset: name, ...scrollPresets[name] });

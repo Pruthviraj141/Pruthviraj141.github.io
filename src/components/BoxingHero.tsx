@@ -6,6 +6,7 @@ import { createBoxingSound, type BoxingSound } from '../animations/boxingSound';
 import type { BoxingScene } from '../animations/boxingScene';
 import './BoxingHero.css';
 import fighterUrl from '../assets/fighter.glb?url';
+import { jumpToPosition } from '../config/scroll';
 gsap.registerPlugin(ScrollTrigger);
 const phrases=['Building AI tools.','Making useful apps.','Learning by building.','Trying ideas in code.'];
 export default function BoxingHero(){
@@ -38,7 +39,7 @@ export default function BoxingHero(){
   const header=document.querySelector<HTMLElement>('.site-header');
   const offset=(header?.getBoundingClientRect().height||0)+16;
   const top=work.getBoundingClientRect().top+window.scrollY-offset;
-  window.scrollTo({top,behavior:'instant'});
+  jumpToPosition(top);
  };
  useEffect(()=>{
   const element=host.current;if(!element)return;
@@ -54,8 +55,9 @@ export default function BoxingHero(){
    if(phrase){const phase=p*(phrases.length-1),index=Math.floor(phase),text=phrases[index];phrase.textContent=text.slice(0,Math.max(1,Math.ceil((phase-index)*text.length*2)))||text; if(p<.02||p===1)phrase.textContent=phrases[p===1?phrases.length-1:0];}
   };
   // Reserve the authored scroll distance before any network or GPU work.
-  let latestProgress=0,frame=0;
-  const sync=(p:number)=>{latestProgress=p;update(p,'Scroll to explore');if(!frame)frame=requestAnimationFrame(()=>{frame=0;scene?.setProgress(latestProgress);});};
+  let latestProgress=0;
+  // ScrollTrigger already batches updates; a second rAF added a frame of latency.
+  const sync=(p:number)=>{if(scene&&p===latestProgress)return;latestProgress=p;update(p,'Scroll to explore');scene?.setProgress(p);};
   media.add({desktop:'(min-width: 681px)',mobile:'(max-width: 680px)',motion:'(prefers-reduced-motion: no-preference)'},context=>{
    if(!context.conditions?.motion)return;
    const desktop=!!context.conditions.desktop;
@@ -76,7 +78,7 @@ export default function BoxingHero(){
    window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'ready'}));
    if(soundRef.current)instance.setSound(soundRef.current);
   }).catch(()=>{if(disposed)return;window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'fallback'}));element.dataset.failed='true';if(label.current)label.current.textContent='Discipline. Focus. Growth.';});
-  return()=>{disposed=true;controller.abort();cancelAnimationFrame(frame);media.revert();scene?.dispose();sceneRef.current=null;soundRef.current?.dispose();soundRef.current=null;};
+  return()=>{disposed=true;controller.abort();media.revert();scene?.dispose();sceneRef.current=null;soundRef.current?.dispose();soundRef.current=null;};
  },[constrained,fullMotion]);
  return <div className="boxing-exhibit">
   <div ref={host} className="boxing-stage" role="img" aria-label="Kickboxer performing a scroll-controlled sequence of punches, defence and kicks">

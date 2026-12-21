@@ -27,3 +27,9 @@
  .project-feature{padding:36px 0}.case-study{gap:20px}.case-study p{font-size:14px;line-height:1.8}.project-toggle{min-height:48px}.project-metrics{grid-template-columns:1fr!important}.project-metrics>div{grid-template-columns:1fr 1fr;gap:8px}.project-metrics small{grid-column:1/-1}.contact-actions .button{overflow-wrap:anywhere;max-width:100%;font-size:11px;letter-spacing:0}.section-heading{margin-bottom:26px}.activity-footer small{line-height:1.6}
 }
 @media(prefers-reduced-motion:reduce){.project-toggle:active,.arena-navigation button:active,.simulation-playback button:active{transform:none}.work-section:before{transform:none}}
+.flow-trace{stroke:var(--ivory);opacity:1}.scroll-walkthrough-note{margin-top:10px}.scroll-walkthrough-note>span{line-height:1.7}
+.autobrowse-control{min-height:44px;padding:8px 12px;border:1px solid var(--line);color:var(--ink-muted);font-size:11px;cursor:pointer;margin-bottom:16px}.autobrowse-control:disabled{cursor:default;opacity:.7}
+.education-timeline{--timeline-progress:100%}
+html[data-smooth-scroll=true]{scroll-behavior:auto}
+.workflow-node{opacity:1;transform:none}
+@media(max-width:680px){.exhibition-shell,.exhibition-placeholder{min-height:850px}.architecture-body{gap:0}.architecture-visual svg.pipeline-map{max-width:300px}.architecture-detail{min-height:200px}.simulation-playback.scroll-walkthrough-note{padding:14px 0}.scroll-walkthrough-note>span{order:0}.scroll-walkthrough-note>a{margin-left:0}}

@@ -30,7 +30,7 @@ export function BoxingCursor() {
     const starts = new Map<number, { x: number; y: number; moved: boolean; type: string }>();
     let lastPointer: { x: number; y: number; moved: boolean; type: string } | null = null;
     let variation = 0;
-    const special = 'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="slider"], canvas, .arena-stage, .activity-scroll, .pipeline-map';
+    const special = 'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="slider"], canvas, .arena-stage, .skill-arena, .activity-scroll, .pipeline-map';
 
     const move = (event: PointerEvent) => {
       const start = starts.get(event.pointerId);

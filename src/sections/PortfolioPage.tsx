@@ -19,6 +19,7 @@ import '../styles/cinematic.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
 import articles from '../content/blogs.json';
 import { achievements, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
+import { jumpToPosition } from '../config/scroll';
 
 const navItems = [
   { label: 'Work', href: '#work' },
@@ -88,7 +89,7 @@ export function PortfolioPage() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
       gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
-      gsap.fromTo('.work-section > .section-heading', { y: 20, opacity: .75 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 55%', scrub: true } });
+      gsap.fromTo('.work-section > .section-heading', { y: 20, opacity: .75 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 80%', scrub: true } });
       const hero = root.current?.querySelector<HTMLElement>('.hero');
       if (hero) {
         if (HERO_VARIANT === 'laptop') {
@@ -97,28 +98,13 @@ export function PortfolioPage() {
         }
         gsap.from('.hero-line b', { yPercent: 102, stagger: 0.08, duration: 0.68, ease: 'power3.out', clearProps: 'transform' });
       }
-      gsap.utils.toArray<HTMLElement>('[data-project-feature]').forEach((feature, index) => {
-        const visual = feature.querySelector<HTMLElement>('.project-visual');
-        const copy = feature.querySelector<HTMLElement>('.project-copy');
-        const art = feature.querySelector<SVGElement>('.project-visual-art svg');
-        const scene = gsap.timeline({ scrollTrigger: { trigger: feature, start: 'top 92%', end: 'bottom 18%', scrub: true } });
-        void visual;
-        if (art) {
-          scene.fromTo(art.querySelectorAll('.project-trace'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, ease: 'none' }, 0);
-          scene.fromTo(art.querySelectorAll('.project-stage'), { opacity: 0.25 }, { opacity: 1, stagger: .12, ease: 'none' }, .1);
-        }
-        if (art) scene.fromTo(art, { yPercent: 9, rotate: index % 2 ? 5 : -5 }, { yPercent: -5, rotate: 0, ease: 'none' }, 0);
-        void copy;
-      });
-      const timeline = root.current?.querySelector<HTMLElement>('.education-timeline');
-      if (timeline) gsap.fromTo(timeline, { '--timeline-progress': '0%' }, { '--timeline-progress': '100%', ease: 'none', scrollTrigger: { trigger: timeline, start: 'top 76%', end: 'bottom 50%', scrub: true } });
       gsap.utils.toArray<HTMLElement>('.achievement-row').forEach((row) => {
-        gsap.fromTo(row, { xPercent: 5, opacity: 0.55 }, { xPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 48%', scrub: true } });
+        gsap.fromTo(row, { x: 12, opacity: 0.9 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 75%', scrub: true } });
       });
       const divider = root.current?.querySelector<HTMLElement>('.liquid-divider svg');
       if (divider) gsap.fromTo(divider, { scaleY: 0.45, transformOrigin: 'bottom center' }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: divider, start: 'top bottom', end: 'bottom 55%', scrub: true } });
       const contact = root.current?.querySelector<HTMLElement>('.contact-inner');
-      if (contact) gsap.fromTo(contact, { yPercent: 9, opacity: 0.65 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 95%', end: 'top 40%', scrub: true } });
+      if (contact) gsap.fromTo(contact, { y: 12, opacity: 0.9 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 95%', end: 'top 80%', scrub: true } });
     });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 681px)', () => {
       const header = root.current?.querySelector<HTMLElement>('.site-header');
@@ -129,7 +115,8 @@ export function PortfolioPage() {
 
   const scrollTo = (href: string) => {
     setMenuOpen(false);
-    document.querySelector(href)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    const target=document.querySelector(href);
+    if(target)jumpToPosition(target.getBoundingClientRect().top+window.scrollY-80);
   };
 
   return (

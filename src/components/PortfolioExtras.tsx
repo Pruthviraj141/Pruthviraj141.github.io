@@ -12,6 +12,7 @@ import { ProjectArena } from './ProjectArena';
 export function ScrollCoordinator(){
   useEffect(()=>{
     const mm=gsap.matchMedia();
+    gsap.ticker.lagSmoothing(0);
     mm.add('(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{
       const lenis=new Lenis({
         autoRaf:false, smoothWheel:true, wheelMultiplier:0.75,
@@ -25,10 +26,11 @@ export function ScrollCoordinator(){
         },
       });
       const detach=attachScrollControl(lenis);
+      document.documentElement.dataset.smoothScroll='true';
       lenis.on('scroll',ScrollTrigger.update);
       const tick=(time:number)=>lenis.raf(time*1000);
       gsap.ticker.add(tick);
-      return()=>{gsap.ticker.remove(tick);detach();lenis.destroy();};
+      return()=>{gsap.ticker.remove(tick);lenis.off('scroll',ScrollTrigger.update);detach();lenis.destroy();delete document.documentElement.dataset.smoothScroll;};
     });
     return()=>mm.revert();
   },[]);

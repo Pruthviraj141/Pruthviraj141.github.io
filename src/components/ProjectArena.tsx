@@ -2,12 +2,14 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { labProjects } from '../content/portfolio';
 import './ProjectArena.css';
 import { EnhancementBoundary } from './EnhancementBoundary';
+import { useSectionLayout } from '../hooks/useSectionLayout';
 
 const Arena = lazy(() => import('./ProjectArenaStage'));
 export const arenaProjects = [...labProjects].sort((a, b) => Number(b.name === 'Website to APK') - Number(a.name === 'Website to APK'));
 
 export function ProjectArena() {
   const root = useRef<HTMLDivElement>(null);
+  useSectionLayout(root);
   const [near, setNear] = useState(false);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {

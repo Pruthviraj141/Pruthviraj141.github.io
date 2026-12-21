@@ -14,31 +14,35 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   let width = host.clientWidth, lastSelected = -1, target = 0;
   let press: { id: number; x: number; y: number; position: number; lastX: number; time: number; velocity: number; moved: boolean } | null = null;
   let suppressClick = false;
+  let automatic = false;
   const simple = () => reduced.matches || constrained.connection?.saveData || (constrained.deviceMemory !== undefined && constrained.deviceMemory <= 2);
   const render = () => {
     const selected = wrapArena(Math.round(state.position), cards.length);
-    if (selected !== lastSelected) { lastSelected = selected; onSelect(selected); }
-    const mobile = width < 650, spacing = mobile ? Math.min(width * .77, 330) : Math.min(width * .32, 390);
+    const changed=selected!==lastSelected;
+    if (changed) { lastSelected = selected; onSelect(selected); }
+    const skill = host.dataset.kind === 'skills';
+    const mobile = width < 650, spacing = skill ? Math.min(width * .28, 130) : mobile ? Math.min(width * .77, 330) : Math.min(width * .32, 390);
     cards.forEach((card, index) => {
       const offset = arenaOffset(index, state.position, cards.length), distance = Math.abs(offset);
-      const show = distance < (simple() ? .51 : 2.7);
+      const limit=skill?Math.min(2.7,cards.length/2):2.7;
+      const show = distance < (simple() ? .51 : limit);
       const angle = offset * .51;
       const x = simple() ? 0 : Math.sin(angle) * spacing * 1.9;
-      const z = simple() ? 0 : (Math.cos(angle) - 1) * (mobile ? 220 : 540);
-      const y = simple() ? 0 : distance * distance * (mobile ? 10 : 20);
+      const z = simple() ? 0 : (Math.cos(angle) - 1) * (skill ? 120 : mobile ? 220 : 540);
+      const y = simple() ? 0 : distance * distance * (skill ? 12 : mobile ? 10 : 20);
       card.style.transform = `translate(-50%, -50%) translate3d(${x * state.arrangement}px,${y + (1 - state.arrangement) * 25}px,${z}px) rotateY(${simple() ? 0 : -offset * (mobile ? 9 : 19)}deg) rotateZ(${simple() ? 0 : offset * 2}deg)`;
-      card.style.opacity = show ? '1' : '0';
+      card.style.opacity = show ? skill&&!simple()?String(Math.min(1,(limit-distance)/.35)):'1' : '0';
       card.style.visibility = show ? 'visible' : 'hidden';
       card.style.zIndex = String(20 - Math.round(distance * 3));
       card.style.pointerEvents = show ? 'auto' : 'none';
-      card.tabIndex = index === selected ? 0 : -1;
-      card.setAttribute('aria-pressed', String(index === selected));
+      if(changed){card.tabIndex = index === selected ? 0 : -1;card.setAttribute('aria-pressed', String(index === selected));}
     });
   };
-  const go = (position: number, immediate = false) => {
+  const go = (position: number, immediate = false, duration: number = motion.duration.settle) => {
+    automatic = duration > motion.duration.settle;
     tween?.kill(); target = Math.round(position);
     if (simple() || immediate || !visible || document.hidden) { state.position = target; render(); return; }
-    tween = gsap.to(state, { position: target, duration: motion.duration.settle, ease: motion.ease.settle, onUpdate: render });
+    tween = gsap.to(state, { position: target, duration, ease: motion.ease.settle, onUpdate: render });
   };
   const down = (e: PointerEvent) => {
     if (e.button !== 0 || simple()) return;
@@ -78,7 +82,8 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up); host.addEventListener('click', click, true);
   document.addEventListener('visibilitychange', visibility); reduced.addEventListener('change', settle); render();
   return {
-    step: (direction: number, immediate = false) => go(target + direction, immediate),
+    pauseAutoplay: () => {if(automatic)go(Math.round(state.position));},
+    step: (direction: number, immediate = false, duration?: number) => go(target + direction, immediate, duration),
     select: (index: number, immediate = false) => go(state.position + arenaOffset(index, state.position, cards.length), immediate),
     destroy: () => { tween?.kill(); intro?.kill(); observer.disconnect(); resize.disconnect(); host.removeEventListener('pointerdown', down); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); host.removeEventListener('pointercancel', up); host.removeEventListener('click', click, true); document.removeEventListener('visibilitychange', visibility); reduced.removeEventListener('change', settle); },
   };

@@ -20,7 +20,7 @@ const identities = {
   medbill: { title: 'Local first. Sync when ready.', icon: Database, marks: ['SQLite', 'Workers', 'D1'], line: 'A transaction should never wait for the network.' },
 };
 
-export function WorkflowExhibit({ project, expanded = false }: { project: Project; expanded?: boolean }) {
+export function WorkflowExhibit({ project }: { project: Project; expanded?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const [step, setStep] = useState(0);
@@ -28,6 +28,7 @@ export function WorkflowExhibit({ project, expanded = false }: { project: Projec
   const [earlier, setEarlier] = useState(false);
   const [near, setNear] = useState(false);
   const loadedFrames = useRef(new Set<number>());
+  const quantized = useRef({step:0,frame:0});
   const stages = earlier ? recognition : project.id === 'signvision' ? project.stages.slice(0, 4) : project.stages;
   const identity = identities[project.id as keyof typeof identities];
   const Icon = identity.icon;
@@ -45,29 +46,25 @@ export function WorkflowExhibit({ project, expanded = false }: { project: Projec
     mm.add({motion:'(prefers-reduced-motion: no-preference)',tall:'(min-height: 800px)',desktop:'(min-width: 681px)'}, (context) => {
       if(!context.conditions?.motion)return;
       const exhibit = root.current?.closest<HTMLElement>('[data-project-feature]');
-      const pinTogether = Boolean(context.conditions.desktop && context.conditions.tall && !expanded);
       const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
-        trigger: pinTogether ? exhibit : root.current,
-        start: pinTogether ? 'top 88px' : 'top 65%',
-        end: pinTogether ? '+=650' : 'bottom 55%',
-        pin: pinTogether ? exhibit : false,
-        pinSpacing: true,
+        trigger: exhibit ?? root.current,
+        start: 'top 65%',
+        end: 'bottom 50%',
         scrub: true,
         invalidateOnRefresh: true,
         refreshPriority: 4 - Number(project.number),
         onRefresh: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}},
-        onUpdate: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);root.current.dataset.progress=String(self.progress);}setStep(Math.min(stages.length - 1, Math.floor(self.progress * stages.length)));setFrame(Math.round(self.progress*23));},
+        onUpdate: self => {if(root.current)root.current.dataset.progress=String(self.progress);const nextStep=Math.min(stages.length-1,Math.floor(self.progress*stages.length)),nextFrame=Math.round(self.progress*23);if(quantized.current.step!==nextStep){quantized.current.step=nextStep;setStep(nextStep);}if(quantized.current.frame!==nextFrame){quantized.current.frame=nextFrame;setFrame(nextFrame);}},
       } });
       timeline.current = scene;
       scene.fromTo('.workflow-route', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1 }, 0);
       scene.fromTo('.workflow-packet', { y: 0 }, { y: 240, duration: 1 }, 0);
-      scene.fromTo('.workflow-node', { x: -8, opacity: 0.45 }, { x: 0, opacity: 1, stagger: 0.15, duration: 0.35 }, 0);
-      ScrollTrigger.refresh();
+      // Keep every stage readable while only the packet and route are scrubbed.
       return () => { timeline.current = null; };
     });
     return () => mm.revert();
-  }, { scope: root, dependencies: [earlier, expanded], revertOnUpdate: true });
-  const choose = (index: number) => { timeline.current?.progress(index / Math.max(1, stages.length - 1)); setStep(index);setFrame(Math.round(index/Math.max(1,stages.length-1)*23)); };
+  }, { scope: root, dependencies: [earlier], revertOnUpdate: true });
+  const choose = (index: number) => { const nextFrame=Math.round(index/Math.max(1,stages.length-1)*23);quantized.current={step:index,frame:nextFrame};timeline.current?.progress(index / Math.max(1, stages.length - 1));setStep(index);setFrame(nextFrame); };
   return <div className={`workflow-exhibit workflow-${project.id}`} ref={root}>
     <div className="workflow-heading"><Icon size={25} strokeWidth={1.3} /><span>Workflow illustration</span><span>{project.number}</span></div>
     <h4>{identity.title}</h4>

@@ -151,9 +151,10 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false,
   for(const e of impacts){const strength=pulse(time,e.time,e.level==='signature'?.27:.13);
    if(strength>impact){impact=strength;nearest=e;}if(e.level!=='light')energy=Math.max(energy,pulse(time,e.time,.45));}
   if(reduced){impact=0;energy=0;}
-  if(energy>.015)for(let i=0;i<12;i++){
+  const trailStride=innerWidth<681?2:1;
+  if(energy>.015)for(let i=0;i<12;i+=trailStride){
    evaluate(Math.max(0,time-(11-i)*.028));
-   for(let h=0;h<2;h++){(nearest?.bone===feet[1]?feet[1]:hands[h]).getWorldPosition(vector);trails[h].geometry.attributes.position.setXYZ(i,vector.x,vector.y,vector.z);}
+   for(let h=0;h<2;h++){(nearest?.bone===feet[1]?feet[1]:hands[h]).getWorldPosition(vector);for(let j=i;j<Math.min(i+trailStride,12);j++)trails[h].geometry.attributes.position.setXYZ(j,vector.x,vector.y,vector.z);}
   }
   for(const trail of trails){trail.geometry.attributes.position.needsUpdate=true;trail.material.opacity=energy*.5;}
   const segment=evaluate(time);
