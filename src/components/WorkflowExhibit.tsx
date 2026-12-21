@@ -26,15 +26,20 @@ export function WorkflowExhibit({ project, expanded = false }: { project: Projec
   const [step, setStep] = useState(0);
   const [frame, setFrame] = useState(0);
   const [earlier, setEarlier] = useState(false);
+  const [near, setNear] = useState(false);
+  const loadedFrames = useRef(new Set<number>());
   const stages = earlier ? recognition : project.id === 'signvision' ? project.stages.slice(0, 4) : project.stages;
   const identity = identities[project.id as keyof typeof identities];
   const Icon = identity.icon;
   const symbols = [ScanLine, Network, Search, Layers, CloudUpload];
   useEffect(()=>{
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return;
-    const observer=new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)return;for(let i=0;i<24;i++){const image=new Image();image.fetchPriority='low';image.src=`${import.meta.env.BASE_URL}workflows/${project.id}/${String(i).padStart(2,'0')}.webp`;}observer.disconnect();},{rootMargin:'100px'});
+    const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setNear(true);observer.disconnect();}},{rootMargin:'200px'});
     if(root.current)observer.observe(root.current);return()=>observer.disconnect();
-  },[project.id]);
+  },[]);
+  useEffect(()=>{
+    if(!near||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)return;
+    for(const offset of [-1,1,2]){const next=frame+offset;if(next<0||next>23||loadedFrames.current.has(next))continue;loadedFrames.current.add(next);const image=new Image();image.fetchPriority='low';image.src=`${import.meta.env.BASE_URL}workflows/${project.id}/${String(next).padStart(2,'0')}.webp`;}
+  },[near,frame,project.id]);
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add({motion:'(prefers-reduced-motion: no-preference)',tall:'(min-height: 800px)',desktop:'(min-width: 681px)'}, (context) => {
@@ -67,7 +72,7 @@ export function WorkflowExhibit({ project, expanded = false }: { project: Projec
     <div className="workflow-heading"><Icon size={25} strokeWidth={1.3} /><span>Workflow illustration</span><span>{project.number}</span></div>
     <h4>{identity.title}</h4>
     <p className="workflow-thesis">{identity.line}</p>
-    {!earlier && <img className="workflow-frame" src={`./workflows/${project.id}/${String(frame).padStart(2,'0')}.webp`} alt={`${project.name}: illustrated processing stages`} width="600" height="250" loading="lazy" />}
+    {!earlier && <img className="workflow-frame" src={near?`${import.meta.env.BASE_URL}workflows/${project.id}/${String(frame).padStart(2,'0')}.webp`:undefined} alt={`${project.name}: conceptual illustration of processing stages, not a product screenshot`} width="600" height="250" loading="lazy" onError={event=>{const image=event.currentTarget;if(image.dataset.fallback){image.style.visibility='hidden';return;}image.dataset.fallback='true';image.src=`${import.meta.env.BASE_URL}project-art/${project.id}.svg`;}} />}
     {project.id === 'signvision' && <div className="workflow-editions" aria-label="SignVision implementation"><button type="button" aria-pressed={!earlier} onClick={() => { setEarlier(false); setStep(0); }}>Translation</button><button type="button" aria-pressed={earlier} onClick={() => { setEarlier(true); setStep(0); }}>Original recognition</button></div>}
     <div className="workflow-construction">
       <svg viewBox="0 0 40 280" preserveAspectRatio="none" className="workflow-spine" aria-hidden="true"><path d="M20 20 V260" className="workflow-track" /><path d="M20 20 V260" className="workflow-route" pathLength="1" strokeDasharray="1" /><circle className="workflow-packet" cx="20" cy="20" r="4" /></svg>
@@ -78,7 +83,7 @@ export function WorkflowExhibit({ project, expanded = false }: { project: Projec
     </div>
     <div className="workflow-explanation"><span>0{step + 1} / {stages[step].label}</span><p>{stages[step].detail}</p></div>
     <div className="workflow-technologies">{identity.marks.map(mark => <span key={mark}>{marks[mark]&&<img src={markSrc(marks[mark])} width="22" height="22" alt="" loading="lazy"/>}{mark}</span>)}</div>
-    {project.id==='blucare'&&<p className="workflow-disclaimer">Redis cache path: reuse cached results for repeat requests. Retrieval and reranking form the evidence path.</p>}
+    {project.id==='blucare'&&<p className="workflow-disclaimer">Cache figures are from a separate repository benchmark. The illustrated evidence path shows retrieval and reranking.</p>}
     <small className="workflow-disclaimer">Illustrated sequence · explore each stage · no live services</small>
   </div>;
 }

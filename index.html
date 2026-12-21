@@ -134,7 +134,7 @@
           document.getElementById('ring-loader-progress').value = completed.size;
           loader.dataset.beat = String(completed.size % 2);
           loader.querySelector('.ring-loader__impact').animate([{ transform:'scale(.65)', opacity:.4 }, { transform:'scale(1.25)', opacity:0 }], { duration:320, easing:'ease-out' });
-          if (step === 'ready') finish();
+          if (step === 'ready' || step === 'app') finish();
         });
         button.addEventListener('click', () => finish());
         document.addEventListener('keydown', escape);

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { labProjects } from '../content/portfolio';
 import './ProjectArena.css';
+import { EnhancementBoundary } from './EnhancementBoundary';
 
 const Arena = lazy(() => import('./ProjectArenaStage'));
 export const arenaProjects = [...labProjects].sort((a, b) => Number(b.name === 'Website to APK') - Number(a.name === 'Website to APK'));
@@ -16,7 +17,7 @@ export function ProjectArena() {
     return () => observer.disconnect();
   }, []);
   return <div ref={root} className="project-arena-shell">
-    {near ? <Suspense fallback={<ArenaFallback />}><Arena /></Suspense> : <ArenaFallback />}
+    <EnhancementBoundary fallback={<ArenaFallback />}>{near ? <Suspense fallback={<ArenaFallback />}><Arena /></Suspense> : <ArenaFallback />}</EnhancementBoundary>
   </div>;
 }
 function ArenaFallback() {

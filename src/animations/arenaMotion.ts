@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { motion } from '../config/motion';
 
 export const wrapArena = (value: number, length: number) => ((value % length) + length) % length;
 export const arenaOffset = (index: number, position: number, length: number) => wrapArena(index - position + length / 2, length) - length / 2;
@@ -37,7 +38,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   const go = (position: number, immediate = false) => {
     tween?.kill(); target = Math.round(position);
     if (simple() || immediate || !visible || document.hidden) { state.position = target; render(); return; }
-    tween = gsap.to(state, { position: target, duration: .5, ease: 'power3.out', onUpdate: render });
+    tween = gsap.to(state, { position: target, duration: motion.duration.settle, ease: motion.ease.settle, onUpdate: render });
   };
   const down = (e: PointerEvent) => {
     if (e.button !== 0 || simple()) return;
@@ -58,7 +59,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   const up = (e: PointerEvent) => {
     if (!press || press.id !== e.pointerId) return;
     const moved = press.moved;
-    const velocity = performance.now() - press.time < 100 ? press.velocity : 0;
+    const velocity = e.type !== 'pointercancel' && performance.now() - press.time < 100 ? press.velocity : 0;
     press = null;
     if (host.hasPointerCapture(e.pointerId)) host.releasePointerCapture(e.pointerId);
     if (moved) { suppressClick = true; go(state.position - Math.max(-1.8, Math.min(1.8, velocity * .65))); }
@@ -69,7 +70,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) { if (introduced) settle(); return; }
-    if (!introduced) { introduced = true; if (simple()) { state.arrangement = 1; render(); } else intro = gsap.to(state, { arrangement: 1, duration: .7, ease: 'power3.out', onUpdate: render }); }
+    if (!introduced) { introduced = true; if (simple()) { state.arrangement = 1; render(); } else intro = gsap.to(state, { arrangement: 1, duration: motion.duration.introduction, ease: motion.ease.settle, onUpdate: render }); }
   }, { threshold: .15 });
   const resize = new ResizeObserver(() => { width = host.clientWidth; render(); });
   resize.observe(host); observer.observe(host);

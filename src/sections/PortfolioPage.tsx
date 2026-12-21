@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
-import { ArchitectureDemo } from '../components/ArchitectureDemo';
+import { ArchitectureExhibition } from '../components/ArchitectureExhibition';
 import { EngineeringMap, markSrc, marks } from '../components/EngineeringMap';
 import { HeroArtwork } from '../components/HeroArtwork';
 import { HERO_VARIANT } from '../content/hero';
@@ -14,6 +15,7 @@ import { BrandMark } from '../components/BrandMark';
 import { BoxingCursor } from '../components/BoxingCursor';
 import '../styles/exhibition.css';
 import '../styles/refinements.css';
+import '../styles/cinematic.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
 import articles from '../content/blogs.json';
 import { achievements, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
@@ -86,6 +88,7 @@ export function PortfolioPage() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
       gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
+      gsap.fromTo('.work-section > .section-heading', { y: 20, opacity: .75 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 55%', scrub: true } });
       const hero = root.current?.querySelector<HTMLElement>('.hero');
       if (hero) {
         if (HERO_VARIANT === 'laptop') {
@@ -191,7 +194,7 @@ export function PortfolioPage() {
             <div><p className="section-label">System walkthroughs</p><h2 id="systems-title">How It Works</h2></div>
             <p className="section-lede">Follow the main steps behind each project.</p>
           </div>
-          <ArchitectureDemo projects={projects} />
+          <ArchitectureExhibition projects={projects} />
         </section>
 
         <section className="section toolkit-section" id="toolkit" aria-labelledby="toolkit-title">
@@ -263,8 +266,25 @@ export function PortfolioPage() {
 }
 
 function ProjectFeature({ project, open, onToggle }: { project: (typeof projects)[number]; open: boolean; onToggle: () => void }) {
+  const root = useRef<HTMLElement>(null), control = useRef<HTMLButtonElement>(null);
+  const stop = useRef<(() => void) | null>(null), savedScroll = useRef(0), busy = useRef(false);
+  useEffect(() => () => { stop.current?.(); }, []);
+  const toggle = async () => {
+    if (busy.current || !root.current) return;
+    busy.current = true;
+    try {
+      const module = await import('../animations/caseStudy').catch(() => null);
+      if (!root.current) return;
+      if (!module) { flushSync(onToggle); if (open) control.current?.focus({ preventScroll: true }); return; }
+      const { transitionCaseStudy } = module;
+      stop.current?.();
+      if (!open) savedScroll.current = window.scrollY;
+      stop.current = transitionCaseStudy(root.current, () => flushSync(onToggle), open, savedScroll.current);
+      if (open) control.current?.focus({ preventScroll: true });
+    } finally { busy.current = false; }
+  };
   return (
-    <article id={`exhibit-${project.id}`} className={`project-feature project-${project.id}${open ? ' project-expanded' : ''}`} data-project-feature>
+    <article ref={root} id={`exhibit-${project.id}`} className={`project-feature project-${project.id}${open ? ' project-expanded' : ''}`} data-project-feature onKeyDown={e => { if (open && e.key === 'Escape') { e.preventDefault(); void toggle(); } }}>
       <div className="project-visual">
         <div className="project-visual-top"><span>{project.number}</span><span>{project.status}</span></div>
         <WorkflowExhibit project={project} expanded={open} />
@@ -281,14 +301,15 @@ function ProjectFeature({ project, open, onToggle }: { project: (typeof projects
         </div>
         <div className="project-stack">{project.stack.map((item) => <span key={item}>{marks[item]&&<img src={markSrc(marks[item])} width="20" height="20" loading="lazy" alt=""/>}{item}</span>)}</div>
         {project.stackUsage && <div className="project-stack-usage" aria-label="How the technologies are used">{project.stackUsage.map((item) => <p key={item.label}><strong>{item.label}</strong><span>{item.detail}</span></p>)}</div>}
-        <button type="button" className="project-toggle" onClick={onToggle} aria-expanded={open} aria-controls={`${project.id}-details`}><span>{open ? 'Close case study' : 'Read case study'}</span>{open ? <Minus size={18} /> : <Plus size={18} />}</button>
-        <div id={`${project.id}-details`} className={open ? 'case-study is-open' : 'case-study'} hidden={!open}>
+        <button ref={control} type="button" className="project-toggle" onClick={() => void toggle()} aria-expanded={open} aria-controls={`${project.id}-details`}><span>{open ? 'Close case study' : 'Read case study'}</span>{open ? <Minus size={18} /> : <Plus size={18} />}</button>
+        <div id={`${project.id}-details`} className={open ? 'case-study is-open' : 'case-study'} hidden={!open} role="region" aria-label={`${project.name} case study`}>
           <div><span className="mono-label">The problem</span><p>{project.problem}</p></div>
           <div><span className="mono-label">My contribution</span><p>{project.contribution}</p></div>
           <div><span className="mono-label">Engineering approach</span><p>{project.approach}</p></div>
           <div><span className="mono-label">Trade-off</span><p>{project.tradeoff}</p></div>
           {project.metrics && <div className="project-metrics">{project.metrics.map((metric) => <div key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span><small>{metric.note}</small></div>)}</div>}
           <a className="text-link" href={project.repo} target="_blank" rel="noreferrer">Inspect repository <Github size={15} /></a>
+          <button type="button" className="case-study-close" onClick={() => void toggle()}>Close case study ↑</button>
         </div>
       </div>
     </article>

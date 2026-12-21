@@ -30,7 +30,7 @@ export function BoxingCursor() {
     const starts = new Map<number, { x: number; y: number; moved: boolean; type: string }>();
     let lastPointer: { x: number; y: number; moved: boolean; type: string } | null = null;
     let variation = 0;
-    const special = 'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="slider"], canvas, .archive-track, .activity-scroll';
+    const special = 'input, textarea, select, [contenteditable="true"], [role="textbox"], [role="slider"], canvas, .arena-stage, .activity-scroll, .pipeline-map';
 
     const move = (event: PointerEvent) => {
       const start = starts.get(event.pointerId);
@@ -87,6 +87,7 @@ export function BoxingCursor() {
       window.dispatchEvent(new CustomEvent('boxing-cursor-impact', { detail: { x: x / innerWidth, volume: config.soundVolume } }));
     };
     const click = (event: MouseEvent) => {
+      if (!fine.matches || (event.target as Element)?.closest?.(special)) return;
       if (event.detail === 0 || event.button !== 0 || !lastPointer || lastPointer.moved || reduced.matches) return;
       if (Math.hypot(event.clientX - lastPointer.x, event.clientY - lastPointer.y) > config.tapMovementLimit) return;
       const touch = lastPointer.type === 'touch';
