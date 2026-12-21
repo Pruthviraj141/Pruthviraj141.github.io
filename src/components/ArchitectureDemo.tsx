@@ -6,6 +6,9 @@ import type { Project } from '../content/portfolio';
 import { walkthroughs, type Walkthrough } from '../content/walkthroughs';
 import { motion } from '../config/motion';
 import { createSvgFlow } from '../animations/svgFlow';
+import { systemPoints,roundedConnection,labelLines } from '../animations/flowGeometry';
+import { walkthroughMark } from '../content/walkthroughMarks';
+import { marks,markSrc } from './EngineeringMap';
 import './ArchitectureDemo.css';
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -17,9 +20,9 @@ function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrou
   const activeStep = useRef(0);
   const [vertical, setVertical] = useState(() => matchMedia(motion.mobile).matches);
   const stages = scenario.stages;
-  const width = vertical ? 300 : 800, height = vertical ? stages.length * 66 : 255;
-  const points = stages.map((_,i) => vertical ? {x:32,y:34+i*66} : {x:65+i*670/(stages.length-1), y:project.id==='bookmymark' && i>=2 && i<4 ? 105 : project.id==='signvision' ? 95+Math.sin(i*.9)*42 : 155});
-  const edge = (i:number) => {const a=points[i],b=points[i+1];return vertical?`M${a.x} ${a.y} C${a.x} ${(a.y+b.y)/2},${b.x} ${(a.y+b.y)/2},${b.x} ${b.y}`:`M${a.x} ${a.y} C${(a.x+b.x)/2} ${a.y},${(a.x+b.x)/2} ${b.y},${b.x} ${b.y}`;};
+  const width = vertical ? 320 : 900, height = vertical ? Math.ceil(stages.length/2)*96-8 : 330;
+  const points = systemPoints(project.id,stages.length,vertical);
+  const edge = (i:number) => roundedConnection(points[i],points[i+1]);
   useGSAP(() => {
     const media=gsap.matchMedia();
     media.add({mobile:motion.mobile,desktop:'(min-width: 681px)',reduced:motion.reduced},context=>{
@@ -53,14 +56,17 @@ function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrou
   const choose=(next:number)=>{selectProgress.current?.(flow.current?.stageProgress(next)??0);};
   return <div ref={root} className={`exhibition-pipeline exhibition-${project.id}`}>
     <p className="simulation-example">Illustrative input: {scenario.example}</p>
-    <div className="architecture-body"><div className="architecture-visual"><svg className="pipeline-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${project.name} illustrative processing stages`}>
-      {points.slice(1).map((_,i)=><g key={i}><path className="pipeline-edge" d={edge(i)}/><path className="pipeline-edge flow-trace" data-flow-edge pathLength="1" strokeDasharray="1" d={edge(i)}/></g>)}
+    <div className="architecture-body"><div className="architecture-visual system-map"><div className="system-map-caption"><span>{project.name} / system map</span><span>{scenario.stages.some(s=>s.kind==='async')?'Capture → background work → result':'Input → processing → result'}</span></div><svg className="pipeline-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${project.name} illustrative processing stages`}>
+      {points.slice(1).map((_,i)=><g key={i}><path className="pipeline-edge" d={edge(i)}/><path className="pipeline-edge flow-trace" data-flow-edge pathLength="1" strokeDasharray="1" d={edge(i)}/><path className="system-direction" data-flow-direction d="M-4 -4 L0 0 L-4 4"/></g>)}
+      <circle ref={packet} className="pipeline-packet" r="4" cx="0" cy="0"/>
       {points.map(({x,y},i)=><g key={i} transform={`translate(${x} ${y})`} className="pipeline-stop" role="button" tabIndex={0} aria-label={`${i+1}. ${stages[i].label}`} aria-pressed={i===step} onClick={()=>choose(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i);}}}>
-        <rect x={vertical?-25:-60} y="-26" width={vertical?285:120} height={vertical?53:90} fill="transparent"/>
-        <circle className="pipeline-ring" r={i===step?17:12}/><text className="pipeline-number" y="4" textAnchor="middle">{i+1}</text><text x={vertical?30:0} y={vertical?5:43} textAnchor={vertical?'start':'middle'}>{stages[i].label}</text>
-        {stages[i].kind==='async'&&<text className="pipeline-async" x={vertical?30:0} y={vertical?23:63} textAnchor={vertical?'start':'middle'}>BACKGROUND</text>}
+        <rect className="system-card" x={vertical?-66:-86} y={vertical?-33:-50} width={vertical?132:172} height={vertical?66:100} rx="9"/>
+        <text className="system-kind" x={vertical?-55:-72} y={vertical?-18:-30}>{String(i+1).padStart(2,'0')} / {stages[i].kind==='async'?'ASYNC':i===0?'INPUT':i===stages.length-1?'RESULT':'PROCESS'}</text>
+        <rect className="system-logo-plate" x={vertical?43:49} y={vertical?-25:-39} width={vertical?16:24} height={vertical?16:24} rx="3"/>
+        <image href={markSrc(marks[walkthroughMark(project.id,stages[i].label)])} x={vertical?45:52} y={vertical?-23:-36} width={vertical?12:18} height={vertical?12:18} aria-hidden="true"/>
+        <text className="system-label" y={vertical?6:4} textAnchor="middle">{labelLines(stages[i].label,vertical?17:19).map((line,j)=><tspan x="0" dy={j?(vertical?16:20):0} key={j}>{line}</tspan>)}</text>
+        {!vertical&&<path className="system-card-rule" d="M-72 38 H72"/>}
       </g>)}
-      <circle ref={packet} className="pipeline-packet" r="5" cx="0" cy="0"/>
     </svg></div>
     <div className="architecture-detail"><div aria-live="polite" aria-atomic="true"><p className="mono-label">{String(step+1).padStart(2,'0')} / {stages.length} · follow the flow</p><h3>{stages[step].label}</h3><p>{stages[step].detail}</p></div><div className="architecture-controls"><button type="button" disabled={step===0} onClick={()=>choose(step-1)}>← Previous</button><button type="button" disabled={step===stages.length-1} onClick={()=>choose(step+1)}>Next stage →</button></div></div></div>
     <div className="simulation-playback scroll-walkthrough-note"><span>Scroll forward or back to follow the data · select any stage to inspect it · illustrative, local-only walkthrough</span><a href={scenario.evidence} target="_blank" rel="noreferrer">Inspect implementation ↗</a></div>
