@@ -6,9 +6,12 @@ export function createSvgFlow(root: Element, packet: SVGCircleElement) {
   const cumulative=[0];
   lengths.forEach(length=>cumulative.push(cumulative[cumulative.length-1]+length));
   const total=cumulative[cumulative.length-1]||1;
+  let heldAt:number|null=null;
   // Sampling avoids geometry reads in high-frequency scroll updates.
   const samples=edges.map((path,i)=>Array.from({length:129},(_,j)=>path.getPointAtLength(lengths[i]*j/128)));
   return {
+    hold:()=>{heldAt=window.scrollY;},
+    canScroll:()=>{if(heldAt!==null&&Math.abs(window.scrollY-heldAt)<2)return false;heldAt=null;return true;},
     stageProgress:(stage:number)=>cumulative[stage]/total,
     render(progress:number){
       const distance=Math.max(0,Math.min(1,progress))*total;

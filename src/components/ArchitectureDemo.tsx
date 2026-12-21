@@ -38,13 +38,13 @@ function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrou
         const next=driver.render(progress.value);
         if(next!==activeStep.current){activeStep.current=next;setStep(next);}
       };
-      selectProgress.current=value=>{progress.value=value;update();};
+      selectProgress.current=value=>{driver.hold();progress.value=value;update();};
       activeStep.current=0;setStep(0);
       driver.render(0);
       if(context.conditions?.motion)ScrollTrigger.create({
         trigger:root.current,start:'top 65%',end:'bottom 40%',invalidateOnRefresh:true,
-        onRefresh:self=>{if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}progress.value=self.progress;update();},
-        onUpdate:self=>{progress.value=self.progress;update();},
+        onRefresh:self=>{if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}if(driver.canScroll()){progress.value=self.progress;update();}},
+        onUpdate:self=>{if(driver.canScroll()){progress.value=self.progress;update();}},
       });
       return()=>{selectProgress.current=null;flow.current=null;};
     });

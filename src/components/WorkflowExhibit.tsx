@@ -53,7 +53,7 @@ export function WorkflowExhibit({ project }: { project: Project; expanded?: bool
     const driver=createSvgFlow(root.current,packet);flow.current=driver;
     const progress={value:0};
     const update=()=>{const nextStep=driver.render(progress.value),nextFrame=Math.round(progress.value*23);if(root.current)root.current.dataset.progress=String(progress.value);if(quantized.current.step!==nextStep){quantized.current.step=nextStep;setStep(nextStep);}if(quantized.current.frame!==nextFrame){quantized.current.frame=nextFrame;setFrame(nextFrame);}};
-    selectProgress.current=value=>{progress.value=value;update();};
+    selectProgress.current=value=>{driver.hold();progress.value=value;update();};
     update();
     const mm = gsap.matchMedia();
     mm.add({motion:'(prefers-reduced-motion: no-preference)',reduced:'(prefers-reduced-motion: reduce)'}, (context) => {
@@ -64,8 +64,8 @@ export function WorkflowExhibit({ project }: { project: Project; expanded?: bool
         end: 'bottom 50%',
         invalidateOnRefresh: true,
         refreshPriority: 4 - Number(project.number),
-        onRefresh: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}progress.value=self.progress;update();},
-        onUpdate:self=>{progress.value=self.progress;update();},
+        onRefresh: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}if(driver.canScroll()){progress.value=self.progress;update();}},
+        onUpdate:self=>{if(driver.canScroll()){progress.value=self.progress;update();}},
       });
       // Keep every stage readable while only the packet and route are scrubbed.
     });

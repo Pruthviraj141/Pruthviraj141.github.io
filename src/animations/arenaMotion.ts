@@ -46,7 +46,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   };
   const down = (e: PointerEvent) => {
     if (e.button !== 0 || simple()) return;
-    tween?.kill(); suppressClick = false;
+    tween?.kill(); automatic = false; target = Math.round(state.position); suppressClick = false;
     press = { id: e.pointerId, x: e.clientX, y: e.clientY, position: state.position, lastX: e.clientX, time: performance.now(), velocity: 0, moved: false };
   };
   const move = (e: PointerEvent) => {
@@ -67,6 +67,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
     press = null;
     if (host.hasPointerCapture(e.pointerId)) host.releasePointerCapture(e.pointerId);
     if (moved) { suppressClick = true; go(state.position - Math.max(-1.8, Math.min(1.8, velocity * .65))); }
+    else go(state.position);
   };
   const click = (e: MouseEvent) => { if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); suppressClick = false; } };
   const settle = () => { tween?.kill(); intro?.kill(); state.position = target; state.arrangement = 1; press = null; render(); };
