@@ -6,6 +6,7 @@ import type { Project } from '../content/portfolio';
 import { walkthroughs, type Walkthrough } from '../content/walkthroughs';
 import { motion } from '../config/motion';
 import { createSvgFlow } from '../animations/svgFlow';
+import { createFlowScroll } from '../animations/flowScroll';
 import { systemPoints,roundedConnection,labelLines } from '../animations/flowGeometry';
 import { walkthroughMark } from '../content/walkthroughMarks';
 import { marks,markSrc } from './EngineeringMap';
@@ -44,12 +45,11 @@ function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrou
       selectProgress.current=value=>{driver.hold();progress.value=value;update();};
       activeStep.current=0;setStep(0);
       driver.render(0);
-      if(context.conditions?.motion)ScrollTrigger.create({
-        trigger:root.current,start:'top 65%',end:'bottom 40%',invalidateOnRefresh:true,
-        onRefresh:self=>{if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}if(driver.canScroll()){progress.value=self.progress;update();}},
-        onUpdate:self=>{if(driver.canScroll()){progress.value=self.progress;update();}},
-      });
-      return()=>{selectProgress.current=null;flow.current=null;};
+      const scroll=context.conditions?.motion?createFlowScroll({root:root.current,driver,mobile:vertical,stages:stages.length,
+        visual:root.current.querySelector('.system-map')!,trigger:root.current,start:'top 65%',end:'bottom 40%',
+        render:value=>{progress.value=value;update();}}):null;
+      if(scroll)selectProgress.current=scroll.select;
+      return()=>{scroll?.destroy();selectProgress.current=null;flow.current=null;};
     });
     return()=>media.revert();
   },{scope:root,dependencies:[vertical,scenario],revertOnUpdate:true});

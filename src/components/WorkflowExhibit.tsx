@@ -7,6 +7,7 @@ import type { Project } from '../content/portfolio';
 import './WorkflowExhibit.css';
 import { markSrc, marks } from './EngineeringMap';
 import { createSvgFlow } from '../animations/svgFlow';
+import { createFlowScroll } from '../animations/flowScroll';
 import { matrixPoints,roundedConnection,labelLines } from '../animations/flowGeometry';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -58,16 +59,16 @@ export function WorkflowExhibit({ project }: { project: Project; expanded?: bool
     update();
     const mm = gsap.matchMedia();
     mm.add({motion:'(prefers-reduced-motion: no-preference)',reduced:'(prefers-reduced-motion: reduce)'}, (context) => {
+      selectProgress.current=value=>{driver.hold();progress.value=value;update();};
       const exhibit = root.current?.closest<HTMLElement>('[data-project-feature]');
-      if(context.conditions?.motion)ScrollTrigger.create({
-        trigger: exhibit ?? root.current,
-        start: 'top 65%',
-        end: 'bottom 50%',
-        invalidateOnRefresh: true,
-        refreshPriority: 4 - Number(project.number),
-        onRefresh: self => {if(root.current){root.current.dataset.scrollStart=String(self.start);root.current.dataset.scrollEnd=String(self.end);}if(driver.canScroll()){progress.value=self.progress;update();}},
-        onUpdate:self=>{if(driver.canScroll()){progress.value=self.progress;update();}},
-      });
+      if(context.conditions?.motion&&root.current){
+        const scroll=createFlowScroll({root:root.current,driver,mobile:vertical,stages:stages.length,
+          visual:root.current.querySelector('.workflow-flow')!,trigger:exhibit??root.current,
+          start:'top 65%',end:'bottom 50%',priority:4-Number(project.number),
+          render:value=>{progress.value=value;update();}});
+        selectProgress.current=scroll.select;
+        return()=>scroll.destroy();
+      }
       // Keep every stage readable while only the packet and route are scrubbed.
     });
     return () => {mm.revert();flow.current=null;selectProgress.current=null;};
