@@ -1,5 +1,14 @@
 [
   {
+    "title": "I Built Docs, Diagrams, and Live Voice on One Cloudflare Worker",
+    "url": "https://medium.com/@pruthvigavhane/i-built-docs-diagrams-and-live-voice-on-one-cloudflare-worker-d40810eee0ba",
+    "date": "2026-12-27",
+    "publishedAt": "2026-12-27T21:06:47.000Z",
+    "cover": "",
+    "kind": "Medium",
+    "note": ""
+  },
+  {
     "title": "Running a Multilingual Indian Sign Language Translator on a Single Micro EC2",
     "url": "https://medium.com/@pruthvigavhane/running-a-multilingual-indian-sign-language-translator-on-a-single-micro-ec2-bc74044fc50f",
     "date": "2026-12-26",
@@ -32,15 +41,6 @@
     "date": "2026-11-02",
     "publishedAt": "2026-11-02T14:09:40.000Z",
     "cover": "./blogs/article-2.webp",
-    "kind": "Medium",
-    "note": ""
-  },
-  {
-    "title": "Anyone Can Build an App. Building App Which People Actually Use Is Different.",
-    "url": "https://medium.com/@pruthvigavhane/anyone-can-build-an-app-building-one-people-actually-use-is-different-745d247964bd",
-    "date": "2026-11-01",
-    "publishedAt": "2026-11-01T21:11:56.000Z",
-    "cover": "./blogs/article-3.webp",
     "kind": "Medium",
     "note": ""
   }
