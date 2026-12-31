@@ -87,26 +87,40 @@ export default function BoxingHero(){
    return()=>{trigger.kill();delete element.dataset.scrollStart;delete element.dataset.scrollEnd;};
   });
   const controller=new AbortController();
-  // Fetch bytes concurrently with the renderer chunk; never request a second copy.
-  const model=fetch(fighterUrl,{signal:controller.signal,priority:'low'} as RequestInit & {priority:string}).then(response=>{if(!response.ok)throw Error('Boxer unavailable');return response.arrayBuffer();}).then(data=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'model'}));return data;});
-  void Promise.all([import('../animations/boxingScene.js').then(module=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'renderer'}));return module;}),model]).then(async([{createCinematic},modelData])=>{
-   if(disposed)return;
-   const instance=await createCinematic(element,fighterUrl,{onProgress:update,modelData});
-   if(disposed){instance.dispose();return;}
-   scene=instance;sceneRef.current=instance;
-   instance.setProgress(latestProgress);
-   window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'ready'}));
-   if(soundRef.current)instance.setSound(soundRef.current);
-  }).catch(()=>{
-   if(disposed)return;
-   window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'fallback'}));
-   element.dataset.failed='true';
-   media.revert();
-   requestScrollRefresh();
-   if(label.current)label.current.textContent='Discipline. Focus. Growth.';
-  });
+  const prepare=async()=>{
+   // Download the model and renderer together when the stage approaches the viewport.
+   try{
+    const model=fetch(fighterUrl,{signal:controller.signal,priority:'low'} as RequestInit & {priority:string})
+      .then(response=>{if(!response.ok)throw Error('Boxer unavailable');return response.arrayBuffer();})
+      .then(data=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'model'}));return data;});
+    const renderer=import('../animations/boxingScene.js')
+      .then(module=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'renderer'}));return module;});
+    const [{createCinematic},modelData]=await Promise.all([renderer,model]);
+    if(disposed)return;
+    const instance=await createCinematic(element,fighterUrl,{onProgress:update,modelData,signal:controller.signal});
+    if(disposed){instance.dispose();return;}
+    scene=instance;sceneRef.current=instance;
+    instance.setProgress(latestProgress);
+    if(soundRef.current)instance.setSound(soundRef.current);
+    window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'ready'}));
+   }catch{
+    if(disposed)return;
+    window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'fallback'}));
+    element.dataset.failed='true';
+    media.revert();
+    requestScrollRefresh();
+    if(label.current)label.current.textContent='Discipline. Focus. Growth.';
+   }
+  };
+  const near=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting)return;
+   near.disconnect();
+   if(!disposed)void prepare();
+  },{rootMargin:'160px 0px'});
+  near.observe(element);
   return()=>{
    disposed=true;
+   near.disconnect();
    controller.abort();
    media.revert();
    scene?.dispose();
