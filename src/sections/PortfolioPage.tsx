@@ -19,7 +19,6 @@ import '../styles/cinematic.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
 import articles from '../content/blogs.json';
 import { achievements, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
-import { jumpToPosition } from '../config/scroll';
 
 const navItems = [
   { label: 'Work', href: '#work' },
@@ -87,7 +86,7 @@ export function PortfolioPage() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
+      gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, refreshPriority: -10 } });
       gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
       gsap.fromTo('.work-section > .section-heading', { y: 20, opacity: .75 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 80%', scrub: true } });
       const hero = root.current?.querySelector<HTMLElement>('.hero');
@@ -116,14 +115,8 @@ export function PortfolioPage() {
     return () => mm.revert();
   }, { scope: root });
 
-  const scrollTo = (href: string) => {
-    setMenuOpen(false);
-    const target=document.querySelector(href);
-    if(target)jumpToPosition(target.getBoundingClientRect().top+window.scrollY-80);
-  };
-
   return (
-    <div className="site-shell" ref={root}>
+    <div className="site-shell" id="top" ref={root}>
       <ScrollCoordinator />
       <BoxingCursor />
       <a className="skip-link" href="#main">Skip to content</a>
@@ -145,14 +138,14 @@ export function PortfolioPage() {
       <div className="reading-progress" aria-hidden="true"><span /></div>
 
       <main id="main">
-        <section className={`hero${HERO_VARIANT === 'boxing' ? ' hero-boxing' : ''}`} id="top" aria-labelledby="hero-title">
+        <section className={`hero${HERO_VARIANT === 'boxing' ? ' hero-boxing' : ''}`} aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="hero-role reveal">{profile.role}</p>
             <h1 id="hero-title" className="exhibit-name" aria-label={profile.name}><span className="hero-line"><b>Pruthviraj</b></span><span className="hero-line"><b>Gavhane</b></span></h1>
             <TypingIntro />
             <p className="hero-intro">I build AI tools and apps that solve everyday problems.</p>
             <div className="hero-actions reveal">
-              <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>View projects <ArrowDownRight size={17} /></a>
+              <a className="button button-primary" href="#work">View projects <ArrowDownRight size={17} /></a>
               <a className="button button-quiet" href={profile.links.resume}>View resume <ArrowUpRight size={16} /></a>
             </div>
             <div className="hero-links reveal" aria-label="Professional profiles">

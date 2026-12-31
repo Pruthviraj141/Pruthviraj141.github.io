@@ -10,30 +10,85 @@ import { attachScrollControl, getScrollSettings } from '../config/scroll';
 import { ProjectArena } from './ProjectArena';
 
 export function ScrollCoordinator(){
-  useEffect(()=>{
-    const mm=gsap.matchMedia();
-    gsap.ticker.lagSmoothing(0);
-    mm.add('(min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',()=>{
-      const lenis=new Lenis({
-        autoRaf:false, smoothWheel:true, wheelMultiplier:0.75,
-        lerp:getScrollSettings().smoothness, syncTouch:false, anchors:true,
-        virtualScroll:(data)=>{
-          if(data.event instanceof WheelEvent){
-            if(Math.abs(data.deltaX)>Math.abs(data.deltaY))return false;
-            data.deltaY*=getScrollSettings().speed/0.75;
+  useEffect(() => {
+    ScrollTrigger.config({ ignoreMobileResize: true });
+    const media = gsap.matchMedia();
+    media.add('(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+      let ticking = false;
+      let disposed = false;
+      let wheelDirection = 0;
+      let previousWheel = -Infinity;
+      let discreteWheel = false;
+      const lenis = new Lenis({
+        autoRaf: false,
+        smoothWheel: true,
+        syncTouch: false,
+        virtualScroll: input => {
+          const { event, deltaX, deltaY: delta } = input;
+          if (!(event instanceof WheelEvent)) return true;
+          if (event.ctrlKey || !event.cancelable ||
+              Math.abs(deltaX) >= Math.abs(delta)) return false;
+
+          const units = Math.abs(event.deltaY);
+          const time = performance.now();
+          const tickSize = (units >= 100 && units % 100 === 0) || (units >= 120 && units % 120 === 0);
+          // Pixel deltas are only a heuristic. Keep the tuning stable within a gesture.
+          if (time - previousWheel > 140) discreteWheel = event.deltaMode !== 0 || (!deltaX && tickSize);
+          previousWheel = time;
+          const { speed, smoothness } = getScrollSettings();
+          lenis.options.lerp = discreteWheel ? smoothness : Math.min(.75, smoothness * 2.75);
+          input.deltaY *= speed;
+          const direction = Math.sign(delta);
+          if (ticking && wheelDirection !== direction) lenis.reset();
+          wheelDirection = direction;
+          if (!ticking) {
+            lenis.raf(time);
+            // Lenis starts the tween after the virtual-input callback returns.
+            queueMicrotask(() => {
+              if (disposed || ticking || lenis.isScrolling !== 'smooth') return;
+              ticking = true;
+              gsap.ticker.add(tick, false, true);
+            });
           }
           return true;
         },
       });
-      const detach=attachScrollControl(lenis);
-      document.documentElement.dataset.smoothScroll='true';
-      lenis.on('scroll',ScrollTrigger.update);
-      const tick=(time:number)=>lenis.raf(time*1000);
-      gsap.ticker.add(tick);
-      return()=>{gsap.ticker.remove(tick);lenis.off('scroll',ScrollTrigger.update);detach();lenis.destroy();delete document.documentElement.dataset.smoothScroll;};
+      function tick() {
+        lenis.raf(performance.now());
+        if (lenis.isScrolling !== 'smooth') {
+          ticking = false;
+          gsap.ticker.remove(tick);
+        }
+      }
+      const interrupt = () => {
+        if (lenis.isScrolling === 'smooth') lenis.reset();
+      };
+      const anchor = (event: MouseEvent) => {
+        const link = (event.target as Element)?.closest?.('a[href^="#"]');
+        if (link) interrupt();
+      };
+      const keyboard = (event: KeyboardEvent) => {
+        if ([' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) interrupt();
+      };
+      const detach = attachScrollControl(lenis);
+      lenis.on('scroll', ScrollTrigger.update);
+      window.addEventListener('click', anchor, true);
+      window.addEventListener('keydown', keyboard, true);
+      window.addEventListener('hashchange', interrupt);
+      document.addEventListener('visibilitychange', interrupt);
+      return () => {
+        disposed = true;
+        gsap.ticker.remove(tick);
+        window.removeEventListener('click', anchor, true);
+        window.removeEventListener('keydown', keyboard, true);
+        window.removeEventListener('hashchange', interrupt);
+        document.removeEventListener('visibilitychange', interrupt);
+        detach();
+        lenis.destroy();
+      };
     });
-    return()=>mm.revert();
-  },[]);
+    return () => media.revert();
+  }, []);
   return null;
 }
 const phrases=['Building useful software.','Making apps people can use.','Creating AI tools.','Learning by building.','Solving everyday problems.'];
