@@ -96,9 +96,10 @@ class PortfolioBrowserTests(unittest.TestCase):
 
                     project = page.locator(".project-toggle").first
                     project.click()
-                    self.assertEqual(project.get_attribute("aria-expanded"), "true")
+                    page.wait_for_function("() => document.querySelector('.project-toggle').getAttribute('aria-expanded') === 'true'")
+                    page.wait_for_timeout(450)
                     project.click()
-                    self.assertEqual(project.get_attribute("aria-expanded"), "false")
+                    page.wait_for_function("() => document.querySelector('.project-toggle').getAttribute('aria-expanded') === 'false'")
 
                     recognition = page.locator("#recognition")
                     recognition.scroll_into_view_if_needed()
