@@ -131,8 +131,8 @@ img, svg { display: block; max-width: 100%; }
 .architecture-node.is-active circle:first-child { fill: var(--brass); stroke: var(--ivory); }
 .architecture-node.is-active .architecture-node-core { fill: var(--chapter); }
 .education-timeline { border-left-color: transparent; }
-.education-timeline::before, .education-timeline::after { content: ""; position: absolute; left: -1px; top: 0; width: 1px; height: 100%; background: var(--line); }
-.education-timeline::after { height: var(--timeline-progress, 0%); background: var(--brass); }
+.education-timeline::before, .education-trace { content: ""; position: absolute; left: -1px; top: 0; width: 1px; height: 100%; background: var(--line); }
+.education-trace { background: var(--brass); transform-origin: top; pointer-events: none; }
 .site-header, .section, .project-visual, .architecture-section, .recognition-section, .journal-section, .contact-section, .site-footer { transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease; }
 .site-header { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2rem; width: min(100% - 3rem, 1440px); margin: 0 auto; padding: calc(1.25rem + env(safe-area-inset-top, 0px)) 0 1.25rem; border-bottom: 1px solid var(--line); background: var(--page-bg); }
 .wordmark { font-family: var(--serif); font-size: 1.2rem; letter-spacing: -0.03em; }
@@ -362,4 +362,4 @@ html[data-theme="dark"] .project-bookmymark .project-visual { color: #f3f2ed; ba
   .architecture-stage-list button { position: relative; transition: transform 220ms var(--ease-out), color 220ms ease; }
   .architecture-stage-list button.is-active { transform: translateX(.35rem); }
 }
-@media (prefers-reduced-motion: reduce) { .reading-progress span { transform: scaleX(1); } .education-timeline::after { height: 100%; } .hero-typewriter span { width: auto; border: 0; } }
+@media (prefers-reduced-motion: reduce) { .reading-progress span { transform: scaleX(1); } .hero-typewriter span { width: auto; border: 0; } }

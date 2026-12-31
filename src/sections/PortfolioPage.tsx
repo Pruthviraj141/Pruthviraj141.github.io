@@ -18,6 +18,7 @@ import '../styles/exhibition.css';
 import '../styles/refinements.css';
 import '../styles/cinematic.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
+import { motion } from '../config/motion';
 import articles from '../content/blogs.json';
 import { education, labProjects, profile, projects, toolkit } from '../content/portfolio';
 
@@ -88,23 +89,28 @@ export function PortfolioPage() {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, refreshPriority: -10 } });
-      gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
-      gsap.fromTo('.work-section > .section-heading', { y: 20, opacity: .75 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 80%', scrub: true } });
+      gsap.fromTo('.reveal', { y: motion.reveal.distance, opacity: .8 }, { y: 0, opacity: 1, duration: motion.duration.settle, stagger: motion.reveal.stagger, ease: motion.ease.settle, clearProps: 'transform,opacity' });
+      gsap.fromTo('.work-section > .section-heading', { y: motion.reveal.distance, opacity: .8 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 80%', scrub: true } });
       const hero = root.current?.querySelector<HTMLElement>('.hero');
       if (hero) {
         if (HERO_VARIANT === 'laptop') {
           const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
           scene.to('.hero-line:last-child b', { xPercent: 5 }, 0);
         }
-        gsap.from('.hero-line b', { yPercent: 102, stagger: 0.08, duration: 0.68, ease: 'power3.out', clearProps: 'transform' });
+        gsap.from('.hero-line b', { yPercent: 102, stagger: motion.reveal.stagger, duration: motion.duration.introduction, ease: motion.ease.settle, clearProps: 'transform' });
       }
-      gsap.utils.toArray<HTMLElement>('.article-row').forEach(row=>{
-        gsap.fromTo(row,{y:10,opacity:.9},{y:0,opacity:1,ease:'none',scrollTrigger:{trigger:row,start:'top 96%',end:'top 82%',scrub:true}});
+      gsap.from('.education-trace', {
+        scaleY: 0, ease: 'none',
+        scrollTrigger: { trigger: '.education-timeline', start: 'top 84%', end: 'bottom 65%', scrub: true },
+      });
+      gsap.utils.toArray<HTMLElement>('.article-list, .profile-links, .contact-inner').forEach(group=>{
+        gsap.from(group, {
+          y: motion.reveal.distance, opacity: .88, ease: 'none',
+          scrollTrigger: { trigger: group, start: 'top 94%', end: 'top 74%', scrub: true },
+        });
       });
       const divider = root.current?.querySelector<HTMLElement>('.liquid-divider svg');
       if (divider) gsap.fromTo(divider, { scaleY: 0.45, transformOrigin: 'bottom center' }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: divider, start: 'top bottom', end: 'bottom 55%', scrub: true } });
-      const contact = root.current?.querySelector<HTMLElement>('.contact-inner');
-      if (contact) gsap.fromTo(contact, { y: 12, opacity: 0.9 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 95%', end: 'top 80%', scrub: true } });
     });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 681px)', () => {
       const header = root.current?.querySelector<HTMLElement>('.site-header');
@@ -191,6 +197,7 @@ export function PortfolioPage() {
         <section className="section education-section" id="education" aria-labelledby="education-title">
           <div className="education-lead" data-scroll-reveal><p className="section-label">Educational journey</p><h2 id="education-title">Education</h2></div>
           <div className="education-timeline">
+            <div className="education-trace" aria-hidden="true" />
             {education.map((item) => <article className="education-item" key={item.period} data-scroll-reveal><div className="education-dot" /><p className="mono-label">{item.period}</p><h3>{item.title}</h3><p>{item.institution}</p><strong>{item.result}</strong><span>{item.detail}</span></article>)}
           </div>
         </section>

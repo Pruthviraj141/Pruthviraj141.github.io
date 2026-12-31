@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -111,6 +111,43 @@ function calendarMonths(days: {date:string;count:number}[]){
  });
  return labels;
 }
+
+function ActivityGrid({ name, days, onSelect }: {
+  name: string;
+  days: { date: string; count: number }[];
+  onSelect: (detail: string) => void;
+}) {
+  const [active, setActive] = useState(0);
+  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const index = Number(event.target.dataset.day);
+    const weekday = index % 7;
+    const offsets: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: weekday ? -1 : 0, ArrowDown: weekday < 6 ? 1 : 0 };
+    let next = index + (offsets[event.key] ?? 0);
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = days.length - 1;
+    else if (!(event.key in offsets)) return;
+    event.preventDefault();
+    const destination = event.currentTarget.querySelector<HTMLButtonElement>(`[data-day="${next}"]`);
+    destination?.focus();
+  };
+  return (
+    <div className="activity-scroll" role="region" aria-label={`${name} activity calendar`} tabIndex={0}>
+      <div className="activity-months" aria-hidden="true">
+        {calendarMonths(days).map(month => <span key={month.column} style={{ left: `calc(${month.column - 1} * (var(--activity-cell) + var(--activity-gap)))` }}>{month.label}</span>)}
+      </div>
+      <div className="activity-grid" onKeyDown={move}>
+        {days.map(({ date, count }, index) => (
+          <button type="button" key={date} tabIndex={active === index ? 0 : -1} data-day={index}
+            data-level={count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : count < 10 ? 3 : 4}
+            title={`${date}: ${count}`} aria-label={`${date}: ${count} activities`}
+            onFocus={() => setActive(index)} onClick={() => onSelect(`${name} · ${date}: ${count} activities`)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ActivityCalendars(){
  const root=useRef<HTMLDivElement>(null);const [detail,setDetail]=useState('');
  useGSAP(()=>{const mm=gsap.matchMedia();mm.add('(prefers-reduced-motion: no-preference)',()=>{gsap.fromTo('.activity-grid',{opacity:.72,y:7},{opacity:1,y:0,ease:'none',scrollTrigger:{trigger:root.current,start:'top 90%',end:'top 55%',scrub:true}});});return()=>mm.revert();},{scope:root});
@@ -118,7 +155,7 @@ export function ActivityCalendars(){
   <h2>Problem Solving</h2>
   <div className="activity-calendars">{Object.entries(activity).map(([name,data])=><article className={`activity-calendar ${name}`} key={name}>
    <header><a href={data.source} target="_blank" rel="noreferrer">{name==='github'?'GitHub':'LeetCode'} ↗</a><span>{data.days.length?`${data.total} ${name==='github'?'contributions':'submissions'}`:'Calendar unavailable'}</span></header>
-   {data.days.length>0?<div className="activity-scroll" role="region" aria-label={`${name==='github'?'GitHub':'LeetCode'} activity calendar`} tabIndex={0}><div className="activity-months">{calendarMonths(data.days).map(m=><span key={m.column} style={{left:`calc(${m.column-1} * (var(--activity-cell) + var(--activity-gap)))`}}>{m.label}</span>)}</div><div className="activity-grid">{data.days.map(d=><button type="button" key={d.date} data-level={d.count===0?0:d.count<3?1:d.count<6?2:d.count<10?3:4} title={`${d.date}: ${d.count}`} aria-label={`${d.date}: ${d.count} activities`} onClick={()=>setDetail(`${name==='github'?'GitHub':'LeetCode'} · ${d.date}: ${d.count} activities`)} />)}</div></div>:<p>Public calendar data could not be retrieved. Visit the profile for current activity.</p>}
+   {data.days.length>0?<ActivityGrid name={name==='github'?'GitHub':'LeetCode'} days={data.days} onSelect={setDetail}/>:<p>Public calendar data could not be retrieved. Visit the profile for current activity.</p>}
    <div className="activity-footer"><small>Updated {data.updated} · public data snapshot</small>{data.days.length>0&&<div className="activity-legend"><span>Less</span>{[0,1,2,3,4].map(i=><i data-level={i} key={i}/>)}<span>More</span></div>}</div>
   </article>)}</div>
   <p role="status" className="activity-detail">{detail}</p>
