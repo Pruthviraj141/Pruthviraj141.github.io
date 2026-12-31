@@ -136,6 +136,10 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
     if (gesture.dragging) suppressClickUntil = performance.now() + 350;
     go(state.position - coast);
   };
+  const lostCapture = (event: PointerEvent) => {
+    // Touch transfers implicit capture from the card to the host.
+    if (event.target === host) release(event);
+  };
 
   const click = (event: MouseEvent) => {
     if (!event.detail || performance.now() > suppressClickUntil) return;
@@ -181,7 +185,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
   observer.observe(host);
   host.addEventListener('pointerdown', down);
   host.addEventListener('pointermove', move);
-  host.addEventListener('lostpointercapture', release);
+  host.addEventListener('lostpointercapture', lostCapture);
   host.addEventListener('click', click, true);
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
@@ -202,7 +206,7 @@ export function createArenaMotion(host: HTMLElement, onSelect: (index: number) =
       resize.disconnect();
       host.removeEventListener('pointerdown', down);
       host.removeEventListener('pointermove', move);
-      host.removeEventListener('lostpointercapture', release);
+      host.removeEventListener('lostpointercapture', lostCapture);
       host.removeEventListener('click', click, true);
       window.removeEventListener('pointerup', release);
       window.removeEventListener('pointercancel', release);
