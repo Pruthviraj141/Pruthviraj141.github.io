@@ -10,7 +10,7 @@ export function EngineeringMap(props: SkillsProps) {
   useSectionLayout(root);
   const [near, setNear] = useState(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => { if(entry.isIntersecting){setNear(true);observer.disconnect();} },{rootMargin:'350px'});
+    const observer = new IntersectionObserver(([entry]) => { if(entry.isIntersecting){setNear(true);observer.disconnect();} },{rootMargin:'750px 0px'});
     if(root.current)observer.observe(root.current);
     return()=>observer.disconnect();
   },[]);

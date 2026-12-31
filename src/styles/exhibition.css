@@ -56,3 +56,6 @@ html[data-theme=dark] .technology-control img,.technology-control[aria-pressed=t
 @media(min-width:681px){.project-feature .project-visual {position:sticky;top:7rem}.project-feature{align-items:start}.project-copy{padding:1rem 0}}
 @media(max-width:680px){.site-shell .site-header {grid-template-columns:1fr auto;gap:.5rem}.site-header .site-nav {position:absolute;display:grid;left:0;right:0}.site-header .header-actions{grid-column:2}.hero .hero-actions .button {padding:.75rem .65rem;font-size:.62rem}.hero .hero-actions {flex-wrap:nowrap}.hero .hero-actions .button {width:auto;flex:1}}
 @media(prefers-reduced-motion:reduce){.hero-line b,.technology-control{transform:none!important}.plate-phrase span{animation:none}.site-nav,.site-nav a{transition:none!important}}
+
+.skills-shell{min-height:660px}.skills-fallback{min-height:660px;display:grid;grid-template-columns:1fr 1fr;gap:24px}.skills-fallback h3{font-family:var(--serif);font-size:24px}.skills-fallback p{font-size:13px;line-height:1.8;color:var(--ink-muted)}
+@media (max-width: 680px) { .skills-shell, .skills-fallback { min-height: 780px; } }

@@ -10,6 +10,6 @@ export function requestScrollRefresh() {
   if (refreshFrame !== undefined) return;
   refreshFrame = requestAnimationFrame(() => {
     refreshFrame = undefined;
-    ScrollTrigger.refresh(true);
+    ScrollTrigger.refresh();
   });
 }

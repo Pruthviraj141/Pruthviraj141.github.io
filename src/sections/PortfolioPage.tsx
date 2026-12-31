@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
+import { Achievements } from '../components/Achievements';
 import { ArchitectureExhibition } from '../components/ArchitectureExhibition';
 import { EngineeringMap, markSrc, marks } from '../components/EngineeringMap';
 import { HeroArtwork } from '../components/HeroArtwork';
@@ -18,7 +19,7 @@ import '../styles/refinements.css';
 import '../styles/cinematic.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
 import articles from '../content/blogs.json';
-import { achievements, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
+import { education, labProjects, profile, projects, toolkit } from '../content/portfolio';
 
 const navItems = [
   { label: 'Work', href: '#work' },
@@ -97,9 +98,6 @@ export function PortfolioPage() {
         }
         gsap.from('.hero-line b', { yPercent: 102, stagger: 0.08, duration: 0.68, ease: 'power3.out', clearProps: 'transform' });
       }
-      gsap.utils.toArray<HTMLElement>('.achievement-row').forEach((row) => {
-        gsap.fromTo(row, { x: 12, opacity: 0.9 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 75%', scrub: true } });
-      });
       gsap.utils.toArray<HTMLElement>('.article-row').forEach(row=>{
         gsap.fromTo(row,{y:10,opacity:.9},{y:0,opacity:1,ease:'none',scrollTrigger:{trigger:row,start:'top 96%',end:'top 82%',scrub:true}});
       });
@@ -188,22 +186,7 @@ export function PortfolioPage() {
           <EngineeringMap toolkit={toolkit} projects={projects} labProjects={labProjects} />
         </section>
 
-        <section className="section recognition-section" id="recognition" aria-labelledby="recognition-title">
-          <div className="recognition-intro" data-scroll-reveal>
-            <p className="section-label">Achievements & recognition</p>
-            <h2 id="recognition-title">Achievements</h2>
-            <p>A few hackathons and project competitions.</p>
-          </div>
-          <div className="achievement-list">
-            {achievements.map((achievement, index) => (
-              <article className={`achievement-row achievement-${achievement.tone}`} key={achievement.detail} data-scroll-reveal>
-                <span className="achievement-number">{String(index + 1).padStart(2, '0')}</span>
-                <h3>{achievement.title}</h3>
-                <p>{achievement.detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <Achievements />
 
         <section className="section education-section" id="education" aria-labelledby="education-title">
           <div className="education-lead" data-scroll-reveal><p className="section-label">Educational journey</p><h2 id="education-title">Education</h2></div>
