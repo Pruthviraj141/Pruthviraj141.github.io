@@ -1,8 +1,8 @@
 {
   "github": {
-    "updated": "2026-12-30",
+    "updated": "2026-12-31",
     "source": "https://github.com/Pruthviraj141",
-    "total": 1287,
+    "total": 1322,
     "days": [
       {
         "date": "2025-12-28",
@@ -1466,20 +1466,24 @@
       },
       {
         "date": "2026-12-28",
-        "count": 16
+        "count": 40
       },
       {
         "date": "2026-12-29",
-        "count": 15
+        "count": 23
       },
       {
         "date": "2026-12-30",
         "count": 0
+      },
+      {
+        "date": "2026-12-31",
+        "count": 3
       }
     ]
   },
   "leetcode": {
-    "updated": "2026-12-30",
+    "updated": "2026-12-31",
     "source": "https://leetcode.com/u/pruthvigavhane/",
     "total": 500,
     "days": [
@@ -2953,6 +2957,10 @@
       },
       {
         "date": "2026-12-30",
+        "count": 0
+      },
+      {
+        "date": "2026-12-31",
         "count": 0
       }
     ],
