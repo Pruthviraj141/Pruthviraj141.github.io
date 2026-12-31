@@ -126,6 +126,7 @@
           const step = event.detail;
           if (step === 'ready') { try { sessionStorage.setItem('portfolio-boxing-ready-v1', 'true'); } catch {} }
           if (finished) return;
+          if (step === 'app') { finish(true); return; }
           if (step === 'fallback') { finish(); return; }
           if (!Object.hasOwn(labels, step) || completed.has(step)) return;
           completed.add(step);
@@ -134,7 +135,7 @@
           document.getElementById('ring-loader-progress').value = completed.size;
           loader.dataset.beat = String(completed.size % 2);
           loader.querySelector('.ring-loader__impact').animate([{ transform:'scale(.65)', opacity:.4 }, { transform:'scale(1.25)', opacity:0 }], { duration:320, easing:'ease-out' });
-          if (step === 'ready' || step === 'app') finish();
+          if (step === 'ready') finish();
         });
         button.addEventListener('click', () => finish());
         document.addEventListener('keydown', escape);

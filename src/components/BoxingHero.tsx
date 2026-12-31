@@ -98,7 +98,13 @@ export default function BoxingHero(){
     const model=fetch(fighterUrl,{signal:controller.signal,priority:'low'} as RequestInit & {priority:string})
       .then(response=>{if(!response.ok)throw Error('Boxer unavailable');return response.arrayBuffer();})
       .then(data=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'model'}));return data;});
-    const renderer=import('../animations/boxingScene.js')
+    const poster=element.querySelector('img');
+    const painted=async()=>{
+     await poster?.decode().catch(()=>{});
+     await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+     controller.signal.throwIfAborted();
+    };
+    const renderer=painted().then(()=>import('../animations/boxingScene.js'))
       .then(module=>{if(!disposed)window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'renderer'}));return module;});
     const [{createCinematic},modelData]=await Promise.all([renderer,model]);
     if(disposed)return;

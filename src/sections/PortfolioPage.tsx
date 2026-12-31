@@ -41,6 +41,10 @@ export function PortfolioPage() {
   const [compactNav, setCompactNav] = useState(false);
 
   useEffect(() => {
+    window.dispatchEvent(new CustomEvent('portfolio:loading', { detail: 'app' }));
+  }, []);
+
+  useEffect(() => {
     const sections = navItems
       .map((item) => document.querySelector<HTMLElement>(item.href))
       .filter((section): section is HTMLElement => Boolean(section));
