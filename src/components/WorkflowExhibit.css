@@ -20,3 +20,10 @@
 .workflow-blucare{--workflow-node-bg:var(--project-blue)}.workflow-signvision{--workflow-node-bg:#e7dfd3}.workflow-bookmymark{--workflow-node-bg:#1d1d1d}.workflow-medbill{--workflow-node-bg:var(--project-burgundy)}html[data-theme=dark] .workflow-exhibit{--workflow-node-bg:#1d1d1d}.workflow-flow-labels{display:block;position:relative;min-height:48px;margin:0}.workflow-flow-labels button{position:absolute;top:0;transform:translateX(-50%);width:19%;overflow-wrap:anywhere}
 .flow-direction{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 @media(max-width:680px){.workflow-matrix>svg{max-height:none}.workflow-matrix-card{fill:var(--workflow-node-bg);stroke:currentColor;stroke-opacity:.35;stroke-width:1}.workflow-matrix .workflow-flow-node[aria-pressed=true] .workflow-matrix-card{stroke-opacity:1;stroke-width:2;fill:color-mix(in srgb,currentColor 9%,var(--workflow-node-bg))}.workflow-matrix .workflow-flow-node text{font-size:14px}.workflow-matrix text.workflow-matrix-order{font:9px var(--mono);opacity:.6}.workflow-matrix .workflow-flow-node>svg{width:16px;height:16px}.workflow-matrix .workflow-flow-node[aria-pressed=true]>svg{stroke-width:2}.workflow-matrix{margin-top:1rem}}
+
+.workflow-flow-track,
+.workflow-flow-trace,
+.flow-direction { vector-effect: non-scaling-stroke; }
+.workflow-flow-node > circle,
+.workflow-matrix-card { transition: fill var(--motion-feedback), stroke-opacity var(--motion-feedback); }
+.workflow-flow-labels button:focus-visible { opacity: 1; }

@@ -19,6 +19,7 @@ function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrou
   const flow=useRef<ReturnType<typeof createSvgFlow>|null>(null);
   const [step, setStep] = useState(0);
   const activeStep = useRef(0);
+  const manualStep = useRef<number | null>(null);
   const [vertical, setVertical] = useState(() => matchMedia(motion.mobile).matches);
   const stages = scenario.stages;
   const width = vertical ? 320 : 900, height = vertical ? Math.ceil(stages.length/2)*96-8 : 330;
@@ -36,29 +37,31 @@ function Pipeline({ project, scenario }: { project: Project; scenario: Walkthrou
     media.add({motion:'(prefers-reduced-motion: no-preference)',reduced:motion.reduced},context=>{
       if(!root.current||!packet.current)return;
       const driver=createSvgFlow(root.current,packet.current);flow.current=driver;
-      const progress={value:0};
-      const update=()=>{
-        if(root.current)root.current.dataset.progress=String(progress.value);
-        const next=driver.render(progress.value);
+      const update=(progress:number)=>{
+        if(root.current)root.current.dataset.progress=String(progress);
+        const next=driver.render(progress);
         if(next!==activeStep.current){activeStep.current=next;setStep(next);}
       };
-      selectProgress.current=value=>{driver.hold();progress.value=value;update();};
-      activeStep.current=0;setStep(0);
-      driver.render(0);
+      selectProgress.current=value=>{driver.hold();update(value);};
+      if(manualStep.current!==null)driver.hold();
+      update(driver.stageProgress(manualStep.current??0));
       const scroll=context.conditions?.motion?createFlowScroll({root:root.current,driver,mobile:vertical,stages:stages.length,
         visual:root.current.querySelector('.system-map')!,trigger:root.current,start:'top 65%',end:'bottom 40%',
-        render:value=>{progress.value=value;update();}}):null;
+        render:value=>{manualStep.current=null;update(value);}}):null;
       if(scroll)selectProgress.current=scroll.select;
       return()=>{scroll?.destroy();selectProgress.current=null;flow.current=null;};
     });
     return()=>media.revert();
   },{scope:root,dependencies:[vertical,scenario],revertOnUpdate:true});
-  const choose=(next:number)=>{selectProgress.current?.(flow.current?.stageProgress(next)??0);};
+  const choose=(next:number)=>{
+    selectProgress.current?.(flow.current?.stageProgress(next)??0);
+    manualStep.current=next;
+  };
   return <div ref={root} className={`exhibition-pipeline exhibition-${project.id}`}>
     <p className="simulation-example">Illustrative input: {scenario.example}</p>
     <div className="architecture-body"><div className="architecture-visual system-map"><div className="system-map-caption"><span>{project.name} / system map</span><span>{scenario.stages.some(s=>s.kind==='async')?'Capture → background work → result':'Input → processing → result'}</span></div><svg className="pipeline-map" viewBox={`0 0 ${width} ${height}`} role="group" aria-label={`${project.name} illustrative processing stages`}>
       {points.slice(1).map((_,i)=><g key={i}><path className="pipeline-edge" d={edge(i)}/><path className="pipeline-edge flow-trace" data-flow-edge pathLength="1" strokeDasharray="1" d={edge(i)}/><path className="system-direction" data-flow-direction d="M-4 -4 L0 0 L-4 4"/></g>)}
-      <circle ref={packet} className="pipeline-packet" r="4" cx="0" cy="0"/>
+      <circle ref={packet} className="pipeline-packet" r="4.5" cx="0" cy="0" transform={`translate(${points[0].x} ${points[0].y})`}/>
       {points.map(({x,y},i)=><g key={i} transform={`translate(${x} ${y})`} className="pipeline-stop" role="button" tabIndex={0} aria-label={`${i+1}. ${stages[i].label}`} aria-pressed={i===step} onClick={()=>choose(i)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(i);}}}>
         <rect className="system-card" x={vertical?-66:-86} y={vertical?-33:-50} width={vertical?132:172} height={vertical?66:100} rx="9"/>
         <text className="system-kind" x={vertical?-55:-72} y={vertical?-18:-30}>{String(i+1).padStart(2,'0')} / {stages[i].kind==='async'?'ASYNC':i===0?'INPUT':i===stages.length-1?'RESULT':'PROCESS'}</text>
