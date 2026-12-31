@@ -9,20 +9,26 @@ import { skillDetails } from '../content/skillDetails';
 
 export default function SkillArena({toolkit,projects,labProjects}:SkillsProps){
   const scope=useRef<HTMLDivElement>(null);
+  const controller=useRef<ReturnType<typeof createArenaMotion>|null>(null);
+  const autoplay=useAutoBrowse(scope,()=>controller.current?.advance(),7000,()=>controller.current?.pauseAutoplay());
   const [category,setCategory]=useState(0);
   const layer=toolkit[category];
   return <div className="skill-arena" ref={scope}>
     <div className="skill-categories" role="tablist" aria-label="Skill categories">{toolkit.map((group,index)=><button type="button" role="tab" id={`skill-tab-${group.id}`} aria-controls="skill-panel" aria-selected={index===category} tabIndex={index===category?0:-1} key={group.id} onClick={()=>setCategory(index)} onKeyDown={e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key))return;e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?toolkit.length-1:(category+(e.key==='ArrowRight'?1:-1)+toolkit.length)%toolkit.length;setCategory(next);document.getElementById(`skill-tab-${toolkit[next].id}`)?.focus();}}><span>{String(index+1).padStart(2,'0')}</span>{group.label}</button>)}</div>
-    <SkillOrbit key={layer.id} scope={scope} layer={layer} projects={projects} labProjects={labProjects}/>
+    <SkillOrbit key={layer.id} controller={controller} autoplay={autoplay} layer={layer} projects={projects} labProjects={labProjects}/>
   </div>;
 }
-function SkillOrbit({scope,layer,projects,labProjects}:{scope:RefObject<HTMLDivElement|null>;layer:SkillsProps['toolkit'][number];projects:SkillsProps['projects'];labProjects:SkillsProps['labProjects']}){
+function SkillOrbit({controller,autoplay,layer,projects,labProjects}:{
+  controller:RefObject<ReturnType<typeof createArenaMotion>|null>;
+  autoplay:ReturnType<typeof useAutoBrowse>;
+  layer:SkillsProps['toolkit'][number];
+  projects:SkillsProps['projects'];
+  labProjects:SkillsProps['labProjects'];
+}){
   const root=useRef<HTMLDivElement>(null),host=useRef<HTMLDivElement>(null);
-  const controller=useRef<ReturnType<typeof createArenaMotion>|null>(null);
   const [active,setActive]=useState(0);
   const skill=layer.technologies[active];
-  const autoplay=useAutoBrowse(scope,()=>controller.current?.step(1,false,.65),1000,()=>controller.current?.pauseAutoplay());
-  useEffect(()=>{if(host.current)controller.current=createArenaMotion(host.current,setActive);return()=>{controller.current?.destroy();controller.current=null;};},[]);
+  useEffect(()=>{if(host.current)controller.current=createArenaMotion(host.current,setActive);return()=>{controller.current?.destroy();controller.current=null;};},[controller]);
   useGSAP(()=>{const media=gsap.matchMedia();media.add('(prefers-reduced-motion: no-preference)',()=>{gsap.fromTo(root.current,{opacity:.6},{opacity:1,duration:.28,clearProps:'opacity'});});return()=>media.revert();},{scope:root});
   // Match only recorded stack usage; category links remain available for broader toolkit claims.
   const detail=skillDetails[skill];
@@ -30,7 +36,15 @@ function SkillOrbit({scope,layer,projects,labProjects}:{scope:RefObject<HTMLDivE
   const categoryProjects=layer.projects.map(name=>projects.find(p=>p.name===name)??labProjects.find(p=>p.name===name)).filter((p):p is {name:string;repo:string}=>!!p);
   return <div className="skill-panel" id="skill-panel" role="tabpanel" aria-labelledby={`skill-tab-${layer.id}`} ref={root}>
     <div className="skill-panel-heading"><div><p className="mono-label">Skill Arena</p><h3>{layer.label}</h3><p>{layer.description}</p></div><span className="skill-counter">{String(active+1).padStart(2,'0')} / {layer.technologies.length}</span></div>
-    <div className="skill-orbit" data-kind="skills" ref={host} tabIndex={0} role="group" aria-label={`${layer.label} technology orbit`} onKeyDown={e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();controller.current?.step(e.key==='ArrowRight'?1:-1,true);}}}>
+    <div className="skill-orbit" data-kind="skills" ref={host} tabIndex={0} role="group" aria-label={`${layer.label} technology orbit`} onKeyDown={event=>{
+      const { key, target } = event;
+      if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(key)) return;
+      event.preventDefault();
+      if (key === 'Home') controller.current?.select(0, true);
+      else if (key === 'End') controller.current?.select(layer.technologies.length - 1, true);
+      else controller.current?.step(key === 'ArrowRight' ? 1 : -1, true);
+      if (target instanceof HTMLElement && target.hasAttribute('data-arena-card')) controller.current?.focusActive();
+    }}>
       <div className="skill-orbit-line" aria-hidden="true"/>
       {layer.technologies.map((name,index)=><button type="button" className="skill-token" data-arena-card key={name} aria-pressed={index===active} tabIndex={index===active?0:-1} aria-label={`Select ${name}`} onClick={()=>controller.current?.select(index)}>{marks[name]?<img src={markSrc(marks[name])} alt="" width="48" height="48" draggable={false} loading="lazy"/>:<span className="skill-initial" aria-hidden="true">{name.slice(0,2)}</span>}<span>{name}</span></button>)}
     </div>
