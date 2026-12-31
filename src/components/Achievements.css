@@ -113,5 +113,5 @@
 @media (max-width: 560px) {
   .recognition-section { width: 100%; }
   .achievement-list { grid-template-columns: 1fr; }
-  .recognition-section[data-layout="horizontal"] .achievement-row { flex-basis: calc(100% - 1.75rem); }
+  .recognition-section[data-layout="horizontal"] .achievement-row { flex-basis: calc(100% - 2.25rem); }
 }

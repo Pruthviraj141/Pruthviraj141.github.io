@@ -48,13 +48,23 @@ export function Achievements() {
         }
 
         animation = gsap.context(() => {
+          const cards = Array.from(rail.children) as HTMLElement[];
+          const position = (index: number) => {
+            if (index === 0) return 0;
+            if (index === cards.length - 1) return travel();
+            const card = cards[index];
+            const center = card.getBoundingClientRect().left - rail.getBoundingClientRect().left + card.offsetWidth / 2;
+            return gsap.utils.clamp(0, travel(), center - frame.clientWidth / 2);
+          };
+          const leg = .62;
+          const hold = .25;
           const sequence = gsap.timeline({
             defaults: { ease: 'none' },
             scrollTrigger: {
               id: 'achievements',
               trigger: exhibit,
               start: () => `top ${top()}px`,
-              end: () => `+=${Math.round(travel() * 1.16 + 190)}`,
+              end: () => `+=${Math.round(Math.max(cards.length * 210, travel() * 1.06 + 260))}`,
               pin: true,
               scrub: true,
               invalidateOnRefresh: true,
@@ -65,9 +75,16 @@ export function Achievements() {
             },
           });
 
-          // Keep the first and last cards in place briefly at either end of the track.
-          sequence.to(rail, { x: () => -travel(), duration: 1 }, .08);
-          sequence.to(indicator.current, { scaleX: 1, duration: 1.18 }, 0);
+          // Each card has a continuous scroll interval with the entire card in view.
+          for (let index = 1; index < cards.length; index++) {
+            sequence.fromTo(rail, { x: () => -position(index - 1) }, {
+              x: () => -position(index),
+              duration: leg,
+              ease: 'power1.inOut',
+              immediateRender: false,
+            }, (index - 1) * (leg + hold) + hold);
+          }
+          sequence.to(indicator.current, { scaleX: 1, duration: (cards.length - 1) * leg + cards.length * hold }, 0);
         }, root);
         requestScrollRefresh();
       };
