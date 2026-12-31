@@ -24,7 +24,10 @@
 .recognition-intro h2 {
   margin: .55rem 0 0;
   color: var(--ivory);
+  font-family: var(--serif);
   font-size: clamp(2.45rem, 7.4vw, 5.5rem);
+  font-weight: 500;
+  letter-spacing: -.055em;
   line-height: 1.02;
 }
 

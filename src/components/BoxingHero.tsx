@@ -46,7 +46,12 @@ export default function BoxingHero(){
   const hero=element.closest<HTMLElement>('.hero');if(!hero)return;
   let disposed=false,scene:BoxingScene|undefined;const media=gsap.matchMedia();
   // Reduced motion keeps a real rendered pose and does not download the model.
-  if(reduced||constrained&&!fullMotion){window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'fallback'}));return;}
+  if(reduced||constrained&&!fullMotion){
+   if(label.current)label.current.textContent='Boxer illustration';
+   window.dispatchEvent(new CustomEvent('portfolio:loading',{detail:'fallback'}));
+   return;
+  }
+  if(label.current)label.current.textContent='Scroll to explore';
   const phrase=hero.querySelector<HTMLElement>('[data-boxing-phrase]');
   let caption='';
   const update=(p:number,name:string)=>{

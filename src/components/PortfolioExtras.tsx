@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import gsap from 'gsap';
 import Lenis from 'lenis';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -118,7 +118,7 @@ function ActivityGrid({ name, days, onSelect }: {
   onSelect: (detail: string) => void;
 }) {
   const [active, setActive] = useState(0);
-  const move = (event: KeyboardEvent<HTMLDivElement>) => {
+  const move = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (!(event.target instanceof HTMLButtonElement)) return;
     const index = Number(event.target.dataset.day);
     const weekday = index % 7;

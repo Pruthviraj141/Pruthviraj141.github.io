@@ -46,7 +46,11 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false,
  signal?.throwIfAborted();
  const compact=matchMedia('(max-width:680px)');
  const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
- const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:capture});
+ const canvas=document.createElement('canvas');
+ const settings={alpha:true,antialias:true,preserveDrawingBuffer:capture};
+ const context=canvas.getContext('webgl2',settings);
+ if(!context)throw Error('WebGL 2 is unavailable');
+ const renderer=new T.WebGLRenderer({canvas,context,...settings});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.05;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.06,60);
@@ -130,7 +134,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false,
  electrical.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(36*3),3));scene.add(electrical);
  const glass=createImpactGlass();
  const vector=new T.Vector3(),target=new T.Vector3(),direction=new T.Vector3(),box3=new T.Box3();
- let progress=0,visible=true,disposed=false,sound=null,previousTime=0,lastDrawn=-1;
+ let progress=0,visible=true,disposed=false,contextLost=false,sound=null,previousTime=0,lastDrawn=-1;
  let width=0,height=0,pixelRatio=0,glassWidth=0,glassHeight=0;
  const active=[];
  const weights=[];
@@ -181,7 +185,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false,
    vector.project(camera);e.localX=T.MathUtils.clamp(vector.x*.5+.5,-.2,1.2);e.localY=T.MathUtils.clamp(-vector.y*.5+.5,-.2,1.2);}
  }
  function render(p=progress,force=false){
-  progress=T.MathUtils.clamp(p,0,1);if(disposed||document.hidden||!force&&lastDrawn===progress)return;
+  progress=T.MathUtils.clamp(p,0,1);if(disposed||contextLost||document.hidden||!force&&lastDrawn===progress)return;
   // An IntersectionObserver callback can arrive one frame after ScrollTrigger
   // moves the pinned stage. Check the current bounds before skipping a pose.
   if(!visible){const bounds=host.getBoundingClientRect();if(bounds.bottom<=0||bounds.top>=innerHeight)return;visible=true;}
@@ -255,12 +259,23 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false,
  });intersection.observe(host);
  const theme=new MutationObserver(()=>render(progress,true));theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  const resume=()=>{if(document.hidden)sound?.silence();else render(progress,true);};document.addEventListener('visibilitychange',resume);
+ const lost=()=>{
+  contextLost=true;
+  delete host.dataset.ready;
+  glass.render([],0,()=>[0,0],false);
+  sound?.silence();
+ };
+ const restored=()=>{contextLost=false;render(progress,true);};
+ canvas.addEventListener('webglcontextlost',lost);
+ canvas.addEventListener('webglcontextrestored',restored);
  resize();
  return {setProgress:render,setSound(engine){sound=engine;engine?.sync(previousTime,impacts);},skipSound(){sound?.skip();},segments:segments.map(({start,end,label})=>({start:scrollProgress(start),end:scrollProgress(end),label})),impacts:impacts.map(({id,progress,kind,rank,level})=>({id,progress,kind,rank,level})),signatureProgress:scrollProgress(signatureTime),
   capture:(type='image/png')=>renderer.domElement.toDataURL(type,.85),
   dispose(){
    if(disposed)return;
    disposed=true;document.removeEventListener('visibilitychange',resume);
+   canvas.removeEventListener('webglcontextlost',lost);
+   canvas.removeEventListener('webglcontextrestored',restored);
    observer.disconnect();intersection.disconnect();theme.disconnect();glass.dispose();
    mixer.stopAllAction();mixer.uncacheRoot(fighter);disposeResources();
   }
