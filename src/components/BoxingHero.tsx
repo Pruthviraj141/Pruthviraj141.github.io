@@ -82,7 +82,9 @@ export default function BoxingHero(){
    const target=pinned&&desktop?hero:exhibit;
    const header=document.querySelector<HTMLElement>('.site-header');
    const pinTop=()=>{
-    const top=pinned&&desktop?(header?.offsetHeight??0):Math.ceil(stickyHeaderBottom()+12);
+    const phoneInset=pinned&&!desktop
+     ?gsap.utils.clamp(0,72,(document.documentElement.clientHeight-560)/3):0;
+    const top=pinned&&desktop?(header?.offsetHeight??0):Math.ceil(stickyHeaderBottom()+12+phoneInset);
     if(pinned)hero.style.setProperty('--boxing-pin-top',`${top}px`);
     return top;
    };

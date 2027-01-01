@@ -39,7 +39,7 @@ const shots=[
  {d:3.38,a:.28,y:1.12,f:32},{d:3.65,a:.33,y:1.03,f:32},
  {d:4.22,a:.15,y:1.08,f:33},{d:4.35,a:.38,y:1.12,f:34},
  {d:4.48,a:.4,y:1.12,f:34},{d:3.34,a:.35,y:1.12,f:31},
- {d:2.42,a:.12,y:1.22,f:33},{d:3.85,a:.22,y:1.08,f:32}
+ {d:2.42,a:.12,y:1.22,f:33},{d:4.05,a:.22,y:1.0,f:32}
 ];
 
 export async function createCinematic(host,url,{onProgress=()=>{},capture=false,modelData,signal}={}){

@@ -29,7 +29,7 @@
     min-block-size: calc(100lvh - var(--boxing-pin-top));
   }
   .hero-boxing[data-boxing-pin="exhibit"] .boxing-stage {
-    height: clamp(280px, 64svh, 540px);
+    height: clamp(240px, 46svh, 400px);
   }
 }
 @media(prefers-reduced-motion:reduce){.boxing-progress,.boxing-sound{display:none}}
