@@ -26,3 +26,8 @@
 @media(max-width:680px){.project-arena-shell{min-height:660px}.arena-topline{font-size:9px;letter-spacing:.03em;align-items:center}.arena-stage{height:345px;perspective:800px;margin:0 -16px}.arena-card{width:76%;max-width:330px;top:47%}.arena-card-caption{padding:14px 16px;min-height:80px}.arena-card-caption strong{font-size:23px}.arena-bottom{gap:16px;flex-direction:column;padding-top:20px}.arena-description{min-height:210px;width:100%}.arena-description p{font-size:13px}.arena-navigation{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px}.arena-navigation>div{gap:14px}.arena-navigation small{max-width:90px;margin:0;font-size:10px}.arena-directory>div{grid-template-columns:1fr}.arena-directory summary>span{font-size:9px}.arena-art-note{margin:18px 0}.arena-fallback{min-height:660px}}
 @media(prefers-reduced-motion:reduce){.arena-orbit{display:none}}
 @media(max-width:680px){.project-arena-shell{min-height:880px}.arena-fallback{min-height:inherit}}
+
+.arena-stage { touch-action: pan-y pinch-zoom; }
+.arena-card[aria-pressed="true"] { border-color: var(--brass); }
+.arena-card:focus-visible { outline-offset: -3px; }
+.arena-navigation button:hover { border-color: var(--burgundy); }

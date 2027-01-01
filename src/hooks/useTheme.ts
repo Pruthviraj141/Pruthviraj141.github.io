@@ -102,7 +102,7 @@ export function useTheme() {
           root.style.removeProperty('--ink-from-path');
           root.style.removeProperty('--ink-to-path');
         });
-        void (viewTransition as ViewTransitionLike & { ready?: Promise<void> }).ready?.then(restoreScroll);
+        void (viewTransition as ViewTransitionLike & { ready?: Promise<void> }).ready?.then(restoreScroll, () => {});
         return;
       } catch {
         // A browser can expose the API but still reject an update. Use the safe fallback.

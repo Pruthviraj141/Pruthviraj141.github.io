@@ -2,90 +2,216 @@ import gsap from 'gsap';
 import { motion } from '../config/motion';
 
 export const wrapArena = (value: number, length: number) => ((value % length) + length) % length;
-export const arenaOffset = (index: number, position: number, length: number) => wrapArena(index - position + length / 2, length) - length / 2;
+export const arenaOffset = (index: number, position: number, length: number) =>
+  wrapArena(index - position + length / 2, length) - length / 2;
 
-/** Imperative gesture controller: no React work in the drag/animation frame. */
+type Press = {
+  id: number;
+  x: number;
+  y: number;
+  position: number;
+  lastX: number;
+  time: number;
+  velocity: number;
+  dragging: boolean;
+};
+
+/** The pointer drives transforms directly. GSAP settles only after release. */
 export function createArenaMotion(host: HTMLElement, onSelect: (index: number) => void) {
   const cards = Array.from(host.querySelectorAll<HTMLElement>('[data-arena-card]'));
   const state = { position: 0, arrangement: 0 };
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const constrained = (navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } });
-  let tween: gsap.core.Tween | undefined, intro: gsap.core.Tween | undefined, visible = false, introduced = false;
-  let width = host.clientWidth, lastSelected = -1, target = 0;
-  let press: { id: number; x: number; y: number; position: number; lastX: number; time: number; velocity: number; moved: boolean } | null = null;
-  let suppressClick = false;
+  const reduced = matchMedia(motion.reduced);
+  const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+  const skill = host.dataset.kind === 'skills';
+  let width = host.clientWidth;
+  let selected = -1;
+  let target = 0;
+  let visible = false;
+  let introduced = false;
+  let tween: gsap.core.Tween | undefined;
+  let intro: gsap.core.Tween | undefined;
+  let press: Press | null = null;
+  let suppressClickUntil = 0;
   let automatic = false;
-  const simple = () => reduced.matches || constrained.connection?.saveData || (constrained.deviceMemory !== undefined && constrained.deviceMemory <= 2);
+  const simple = () => reduced.matches || device.connection?.saveData ||
+    (device.deviceMemory !== undefined && device.deviceMemory <= 2);
+
   const render = () => {
-    const selected = wrapArena(Math.round(state.position), cards.length);
-    const changed=selected!==lastSelected;
-    if (changed) { lastSelected = selected; onSelect(selected); }
-    const skill = host.dataset.kind === 'skills';
-    const mobile = width < 650, spacing = skill ? Math.min(width * .28, 130) : mobile ? Math.min(width * .77, 330) : Math.min(width * .32, 390);
+    const next = wrapArena(Math.round(state.position), cards.length);
+    const changed = next !== selected;
+    selected = next;
+    const flat = simple();
+    const narrow = width < 650;
+    const spacing = skill ? Math.min(width * .28, 130) : narrow ? Math.min(width * .77, 330) : Math.min(width * .32, 390);
+    const limit = flat ? .51 : skill ? Math.min(2.7, cards.length / 2) : 2.7;
     cards.forEach((card, index) => {
-      const offset = arenaOffset(index, state.position, cards.length), distance = Math.abs(offset);
-      const limit=skill?Math.min(2.7,cards.length/2):2.7;
-      const show = distance < (simple() ? .51 : limit);
+      if (changed) {
+        card.tabIndex = index === selected ? 0 : -1;
+        card.setAttribute('aria-pressed', String(index === selected));
+      }
+
+      const offset = arenaOffset(index, state.position, cards.length);
+      const distance = Math.abs(offset);
+      if (distance >= limit) {
+        if (card.style.visibility !== 'hidden') card.style.visibility = 'hidden';
+        return;
+      }
+
       const angle = offset * .51;
-      const x = simple() ? 0 : Math.sin(angle) * spacing * 1.9;
-      const z = simple() ? 0 : (Math.cos(angle) - 1) * (skill ? 120 : mobile ? 220 : 540);
-      const y = simple() ? 0 : distance * distance * (skill ? 12 : mobile ? 10 : 20);
-      card.style.transform = `translate(-50%, -50%) translate3d(${x * state.arrangement}px,${y + (1 - state.arrangement) * 25}px,${z}px) rotateY(${simple() ? 0 : -offset * (mobile ? 9 : 19)}deg) rotateZ(${simple() ? 0 : offset * 2}deg)`;
-      card.style.opacity = show ? skill&&!simple()?String(Math.min(1,(limit-distance)/.35)):'1' : '0';
-      card.style.visibility = show ? 'visible' : 'hidden';
+      const x = flat ? 0 : Math.sin(angle) * spacing * 1.9;
+      const z = flat ? 0 : (Math.cos(angle) - 1) * (skill ? 120 : narrow ? 220 : 540);
+      const y = flat ? 0 : distance * distance * (skill ? 12 : narrow ? 10 : 20);
+      const yaw = flat ? 0 : -offset * (narrow ? 9 : 19);
+      const roll = flat ? 0 : offset * 2;
+      card.style.transform = `translate(-50%, -50%) translate3d(${x * state.arrangement}px,${y + (1 - state.arrangement) * 25}px,${z}px) rotateY(${yaw}deg) rotateZ(${roll}deg)`;
       card.style.zIndex = String(20 - Math.round(distance * 3));
-      card.style.pointerEvents = show ? 'auto' : 'none';
-      if(changed){card.tabIndex = index === selected ? 0 : -1;card.setAttribute('aria-pressed', String(index === selected));}
+      card.style.opacity = skill && !flat ? String(Math.min(1, (limit - distance) / .35)) : '1';
+      if (card.style.visibility !== 'visible') card.style.visibility = 'visible';
+    });
+    if (changed) onSelect(selected);
+  };
+
+  const go = (position: number, immediate = false, auto = false) => {
+    tween?.kill();
+    automatic = auto;
+    target = Math.round(position);
+    if (simple() || immediate || !visible || document.hidden || Math.abs(state.position - target) < .005) {
+      state.position = target;
+      render();
+      return;
+    }
+    tween = gsap.to(state, {
+      position: target,
+      duration: auto ? motion.duration.introduction : motion.duration.settle,
+      ease: motion.ease.settle,
+      onUpdate: render,
+      onComplete: () => { automatic = false; },
     });
   };
-  const go = (position: number, immediate = false, duration: number = motion.duration.settle) => {
-    automatic = duration > motion.duration.settle;
-    tween?.kill(); target = Math.round(position);
-    if (simple() || immediate || !visible || document.hidden) { state.position = target; render(); return; }
-    tween = gsap.to(state, { position: target, duration, ease: motion.ease.settle, onUpdate: render });
+
+  const down = (event: PointerEvent) => {
+    if (!event.isPrimary || event.button !== 0 || simple()) return;
+    tween?.kill();
+    automatic = false;
+    suppressClickUntil = 0;
+    target = Math.round(state.position);
+    press = {
+      id: event.pointerId, x: event.clientX, y: event.clientY, position: state.position,
+      lastX: event.clientX, time: performance.now(), velocity: 0, dragging: false,
+    };
   };
-  const down = (e: PointerEvent) => {
-    if (e.button !== 0 || simple()) return;
-    tween?.kill(); automatic = false; target = Math.round(state.position); suppressClick = false;
-    press = { id: e.pointerId, x: e.clientX, y: e.clientY, position: state.position, lastX: e.clientX, time: performance.now(), velocity: 0, moved: false };
-  };
-  const move = (e: PointerEvent) => {
-    if (!press || press.id !== e.pointerId) return;
-    const dx = e.clientX - press.x, dy = e.clientY - press.y;
-    if (!press.moved && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) { press = null; go(Math.round(state.position)); return; }
-    if (!press.moved && Math.abs(dx) < 7) return;
-    press.moved = true; host.setPointerCapture(e.pointerId);
+
+  const move = (event: PointerEvent) => {
+    if (!press || press.id !== event.pointerId) return;
+    const dx = event.clientX - press.x;
+    const dy = event.clientY - press.y;
+    if (!press.dragging) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) >= Math.abs(dx)) {
+        press = null;
+        suppressClickUntil = performance.now() + 350;
+        go(state.position);
+        return;
+      }
+      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+      press.dragging = true;
+      host.setPointerCapture(event.pointerId);
+    }
     const now = performance.now();
-    press.velocity = (e.clientX - press.lastX) / Math.max(8, now - press.time);
-    press.time = now; press.lastX = e.clientX;
-    state.position = press.position - dx / (width < 650 ? width * .65 : 340); render();
+    const speed = (event.clientX - press.lastX) / Math.max(8, now - press.time);
+    press.velocity += (speed - press.velocity) * .55;
+    press.time = now;
+    press.lastX = event.clientX;
+    const stride = skill ? Math.min(width * .58, 240) : Math.min(width * .65, 340);
+    state.position = press.position - dx / Math.max(1, stride);
+    render();
   };
-  const up = (e: PointerEvent) => {
-    if (!press || press.id !== e.pointerId) return;
-    const moved = press.moved;
-    const velocity = e.type !== 'pointercancel' && performance.now() - press.time < 100 ? press.velocity : 0;
+
+  const release = (event: PointerEvent) => {
+    const gesture = press;
+    if (!gesture || gesture.id !== event.pointerId) return;
     press = null;
-    if (host.hasPointerCapture(e.pointerId)) host.releasePointerCapture(e.pointerId);
-    if (moved) { suppressClick = true; go(state.position - Math.max(-1.8, Math.min(1.8, velocity * .65))); }
-    else go(state.position);
+    if (host.hasPointerCapture(event.pointerId)) host.releasePointerCapture(event.pointerId);
+    const flick = event.type === 'pointerup' && gesture.dragging && performance.now() - gesture.time < 90;
+    const coast = flick ? gsap.utils.clamp(-1.2, 1.2, gesture.velocity * .5) : 0;
+    if (gesture.dragging) suppressClickUntil = performance.now() + 350;
+    go(state.position - coast);
   };
-  const click = (e: MouseEvent) => { if (suppressClick) { e.preventDefault(); e.stopImmediatePropagation(); suppressClick = false; } };
-  const settle = () => { tween?.kill(); intro?.kill(); state.position = target; state.arrangement = 1; press = null; render(); };
+  const lostCapture = (event: PointerEvent) => {
+    // Touch transfers implicit capture from the card to the host.
+    if (event.target === host) release(event);
+  };
+
+  const click = (event: MouseEvent) => {
+    if (!event.detail || performance.now() > suppressClickUntil) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressClickUntil = 0;
+  };
+
+  const settle = () => {
+    tween?.kill();
+    intro?.kill();
+    automatic = false;
+    const gesture = press;
+    press = null;
+    if (gesture && host.hasPointerCapture(gesture.id)) host.releasePointerCapture(gesture.id);
+    state.position = target;
+    state.arrangement = 1;
+    render();
+  };
+
   const visibility = () => { if (document.hidden) settle(); };
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (!visible) { if (introduced) settle(); return; }
-    if (!introduced) { introduced = true; if (simple()) { state.arrangement = 1; render(); } else intro = gsap.to(state, { arrangement: 1, duration: motion.duration.introduction, ease: motion.ease.settle, onUpdate: render }); }
+    if (!visible) {
+      if (introduced) settle();
+      return;
+    }
+    if (introduced) return;
+    introduced = true;
+    if (simple()) {
+      state.arrangement = 1;
+      render();
+    } else {
+      intro = gsap.to(state, { arrangement: 1, duration: motion.duration.introduction, ease: motion.ease.settle, onUpdate: render });
+    }
   }, { threshold: .15 });
-  const resize = new ResizeObserver(() => { width = host.clientWidth; render(); });
-  resize.observe(host); observer.observe(host);
-  host.addEventListener('pointerdown', down); host.addEventListener('pointermove', move);
-  host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up); host.addEventListener('click', click, true);
-  document.addEventListener('visibilitychange', visibility); reduced.addEventListener('change', settle); render();
+  const resize = new ResizeObserver(() => {
+    if (width === host.clientWidth) return;
+    width = host.clientWidth;
+    render();
+  });
+  resize.observe(host);
+  observer.observe(host);
+  host.addEventListener('pointerdown', down);
+  host.addEventListener('pointermove', move);
+  host.addEventListener('lostpointercapture', lostCapture);
+  host.addEventListener('click', click, true);
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  document.addEventListener('visibilitychange', visibility);
+  reduced.addEventListener('change', settle);
+  render();
+
   return {
-    pauseAutoplay: () => {if(automatic)go(Math.round(state.position));},
-    step: (direction: number, immediate = false, duration?: number) => go(target + direction, immediate, duration),
+    pauseAutoplay: () => { if (automatic) go(state.position, true); },
+    advance: () => go(target + 1, false, true),
+    step: (direction: number, immediate = false) => go(target + direction, immediate),
     select: (index: number, immediate = false) => go(state.position + arenaOffset(index, state.position, cards.length), immediate),
-    destroy: () => { tween?.kill(); intro?.kill(); observer.disconnect(); resize.disconnect(); host.removeEventListener('pointerdown', down); host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); host.removeEventListener('pointercancel', up); host.removeEventListener('click', click, true); document.removeEventListener('visibilitychange', visibility); reduced.removeEventListener('change', settle); },
+    focusActive: () => cards[selected]?.focus({ preventScroll: true }),
+    destroy() {
+      tween?.kill();
+      intro?.kill();
+      observer.disconnect();
+      resize.disconnect();
+      host.removeEventListener('pointerdown', down);
+      host.removeEventListener('pointermove', move);
+      host.removeEventListener('lostpointercapture', lostCapture);
+      host.removeEventListener('click', click, true);
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+      document.removeEventListener('visibilitychange', visibility);
+      reduced.removeEventListener('change', settle);
+    },
   };
 }

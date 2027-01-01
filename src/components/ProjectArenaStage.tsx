@@ -11,7 +11,7 @@ export default function ProjectArenaStage() {
   const [active, setActive] = useState(0);
   const [loaded, setLoaded] = useState<number[]>([0, 1, 2, arenaProjects.length - 1, arenaProjects.length - 2]);
   const selected = arenaProjects[active];
-  const autoplay = useAutoBrowse(root, () => motion.current?.step(1, false, .9),2000,()=>motion.current?.pauseAutoplay());
+  const autoplay = useAutoBrowse(root, () => motion.current?.advance(), 8000, () => motion.current?.pauseAutoplay());
   useEffect(() => {
     if (!host.current) return;
     motion.current = createArenaMotion(host.current, index => {
@@ -24,7 +24,15 @@ export default function ProjectArenaStage() {
   return <div className="project-arena" ref={root}>
     <div className="arena-topline"><span>THE PROJECT COLLECTION</span><a href="#arena-all" onClick={() => { const directory = document.getElementById('arena-all'); if (directory instanceof HTMLDetailsElement) directory.open = true; }}>Browse all {arenaProjects.length} projects ↓</a></div>
     <div className="arena-stage" ref={host} role="group" aria-roledescription="carousel" aria-label="Project Arena" tabIndex={0}
-      onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); motion.current?.step(e.key === 'ArrowRight' ? 1 : -1, true); } if(e.key === 'Home') { e.preventDefault(); motion.current?.select(0, true); } if(e.key === 'End') { e.preventDefault(); motion.current?.select(arenaProjects.length - 1, true); } }}>
+      onKeyDown={event => {
+        const { key, target } = event;
+        if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(key)) return;
+        event.preventDefault();
+        if (key === 'Home') motion.current?.select(0, true);
+        else if (key === 'End') motion.current?.select(arenaProjects.length - 1, true);
+        else motion.current?.step(key === 'ArrowRight' ? 1 : -1, true);
+        if (target instanceof HTMLElement && target.hasAttribute('data-arena-card')) motion.current?.focusActive();
+      }}>
       <div className="arena-orbit" aria-hidden="true" />
       {arenaProjects.map((p, index) => <button type="button" data-arena-card className="arena-card" key={p.repo} aria-label={`Select ${p.name}`} aria-pressed={index === active} tabIndex={index === active ? 0 : -1} onClick={() => motion.current?.select(index)}>
         <div className="arena-card-art">{loaded.includes(index) && <img src={`${import.meta.env.BASE_URL}project-art/${art(p.repo).id}.svg`} alt="" width="800" height="560" decoding="async" fetchPriority={index===active?'high':'low'} draggable={false} onError={event=>{event.currentTarget.style.visibility='hidden';}} />}</div>

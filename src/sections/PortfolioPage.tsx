@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, Menu, Minus, Phone, Plus, X } from 'lucide-react';
+import { Achievements } from '../components/Achievements';
 import { ArchitectureExhibition } from '../components/ArchitectureExhibition';
 import { EngineeringMap, markSrc, marks } from '../components/EngineeringMap';
 import { HeroArtwork } from '../components/HeroArtwork';
@@ -17,9 +18,9 @@ import '../styles/exhibition.css';
 import '../styles/refinements.css';
 import '../styles/cinematic.css';
 import { ActivityCalendars, ProjectArchive, ScrollCoordinator, TypingIntro } from '../components/PortfolioExtras';
+import { motion } from '../config/motion';
 import articles from '../content/blogs.json';
-import { achievements, education, labProjects, profile, projects, toolkit } from '../content/portfolio';
-import { jumpToPosition } from '../config/scroll';
+import { education, labProjects, profile, projects, toolkit } from '../content/portfolio';
 
 const navItems = [
   { label: 'Work', href: '#work' },
@@ -38,6 +39,10 @@ export function PortfolioPage() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const navigationRef = useRef<HTMLElement>(null);
   const [compactNav, setCompactNav] = useState(false);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('portfolio:loading', { detail: 'app' }));
+  }, []);
 
   useEffect(() => {
     const sections = navItems
@@ -87,27 +92,29 @@ export function PortfolioPage() {
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
-      gsap.fromTo('.reveal', { yPercent: 9, opacity: 0.75 }, { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity' });
-      gsap.fromTo('.work-section > .section-heading', { y: 20, opacity: .75 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 80%', scrub: true } });
+      gsap.to('.reading-progress span', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true, refreshPriority: -10 } });
+      gsap.fromTo('.reveal', { y: motion.reveal.distance, opacity: .8 }, { y: 0, opacity: 1, duration: motion.duration.settle, stagger: motion.reveal.stagger, ease: motion.ease.settle, clearProps: 'transform,opacity' });
+      gsap.fromTo('.work-section > .section-heading', { y: motion.reveal.distance, opacity: .8 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.work-section', start: 'top 95%', end: 'top 80%', scrub: true } });
       const hero = root.current?.querySelector<HTMLElement>('.hero');
       if (hero) {
         if (HERO_VARIANT === 'laptop') {
           const scene = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
           scene.to('.hero-line:last-child b', { xPercent: 5 }, 0);
         }
-        gsap.from('.hero-line b', { yPercent: 102, stagger: 0.08, duration: 0.68, ease: 'power3.out', clearProps: 'transform' });
+        gsap.from('.hero-line b', { yPercent: 102, stagger: motion.reveal.stagger, duration: motion.duration.introduction, ease: motion.ease.settle, clearProps: 'transform' });
       }
-      gsap.utils.toArray<HTMLElement>('.achievement-row').forEach((row) => {
-        gsap.fromTo(row, { x: 12, opacity: 0.9 }, { x: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: row, start: 'top 92%', end: 'top 75%', scrub: true } });
+      gsap.from('.education-trace', {
+        scaleY: 0, ease: 'none',
+        scrollTrigger: { trigger: '.education-timeline', start: 'top 84%', end: 'bottom 65%', scrub: true },
       });
-      gsap.utils.toArray<HTMLElement>('.article-row').forEach(row=>{
-        gsap.fromTo(row,{y:10,opacity:.9},{y:0,opacity:1,ease:'none',scrollTrigger:{trigger:row,start:'top 96%',end:'top 82%',scrub:true}});
+      gsap.utils.toArray<HTMLElement>('.article-list, .profile-links, .contact-inner').forEach(group=>{
+        gsap.from(group, {
+          y: motion.reveal.distance, opacity: .88, ease: 'none',
+          scrollTrigger: { trigger: group, start: 'top 94%', end: 'top 74%', scrub: true },
+        });
       });
       const divider = root.current?.querySelector<HTMLElement>('.liquid-divider svg');
       if (divider) gsap.fromTo(divider, { scaleY: 0.45, transformOrigin: 'bottom center' }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: divider, start: 'top bottom', end: 'bottom 55%', scrub: true } });
-      const contact = root.current?.querySelector<HTMLElement>('.contact-inner');
-      if (contact) gsap.fromTo(contact, { y: 12, opacity: 0.9 }, { y: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top 95%', end: 'top 80%', scrub: true } });
     });
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 681px)', () => {
       const header = root.current?.querySelector<HTMLElement>('.site-header');
@@ -116,14 +123,8 @@ export function PortfolioPage() {
     return () => mm.revert();
   }, { scope: root });
 
-  const scrollTo = (href: string) => {
-    setMenuOpen(false);
-    const target=document.querySelector(href);
-    if(target)jumpToPosition(target.getBoundingClientRect().top+window.scrollY-80);
-  };
-
   return (
-    <div className="site-shell" ref={root}>
+    <div className="site-shell" id="top" ref={root}>
       <ScrollCoordinator />
       <BoxingCursor />
       <a className="skip-link" href="#main">Skip to content</a>
@@ -145,14 +146,14 @@ export function PortfolioPage() {
       <div className="reading-progress" aria-hidden="true"><span /></div>
 
       <main id="main">
-        <section className={`hero${HERO_VARIANT === 'boxing' ? ' hero-boxing' : ''}`} id="top" aria-labelledby="hero-title">
+        <section className={`hero${HERO_VARIANT === 'boxing' ? ' hero-boxing' : ''}`} aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="hero-role reveal">{profile.role}</p>
             <h1 id="hero-title" className="exhibit-name" aria-label={profile.name}><span className="hero-line"><b>Pruthviraj</b></span><span className="hero-line"><b>Gavhane</b></span></h1>
             <TypingIntro />
             <p className="hero-intro">I build AI tools and apps that solve everyday problems.</p>
             <div className="hero-actions reveal">
-              <a className="button button-primary" href="#work" onClick={(event) => { event.preventDefault(); scrollTo('#work'); }}>View projects <ArrowDownRight size={17} /></a>
+              <a className="button button-primary" href="#work">View projects <ArrowDownRight size={17} /></a>
               <a className="button button-quiet" href={profile.links.resume}>View resume <ArrowUpRight size={16} /></a>
             </div>
             <div className="hero-links reveal" aria-label="Professional profiles">
@@ -195,26 +196,12 @@ export function PortfolioPage() {
           <EngineeringMap toolkit={toolkit} projects={projects} labProjects={labProjects} />
         </section>
 
-        <section className="section recognition-section" id="recognition" aria-labelledby="recognition-title">
-          <div className="recognition-intro" data-scroll-reveal>
-            <p className="section-label">Achievements & recognition</p>
-            <h2 id="recognition-title">Achievements</h2>
-            <p>A few hackathons and project competitions.</p>
-          </div>
-          <div className="achievement-list">
-            {achievements.map((achievement, index) => (
-              <article className={`achievement-row achievement-${achievement.tone}`} key={achievement.detail} data-scroll-reveal>
-                <span className="achievement-number">{String(index + 1).padStart(2, '0')}</span>
-                <h3>{achievement.title}</h3>
-                <p>{achievement.detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+        <Achievements />
 
         <section className="section education-section" id="education" aria-labelledby="education-title">
           <div className="education-lead" data-scroll-reveal><p className="section-label">Educational journey</p><h2 id="education-title">Education</h2></div>
           <div className="education-timeline">
+            <div className="education-trace" aria-hidden="true" />
             {education.map((item) => <article className="education-item" key={item.period} data-scroll-reveal><div className="education-dot" /><p className="mono-label">{item.period}</p><h3>{item.title}</h3><p>{item.institution}</p><strong>{item.result}</strong><span>{item.detail}</span></article>)}
           </div>
         </section>

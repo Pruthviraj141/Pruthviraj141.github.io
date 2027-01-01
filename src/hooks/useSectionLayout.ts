@@ -1,6 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-let refresh: ReturnType<typeof setTimeout> | undefined;
+import { requestScrollRefresh } from '../animations/scroll';
 /** Lazy content changes downstream trigger coordinates. Batch layout refreshes. */
 export function useSectionLayout(root: RefObject<HTMLElement | null>) {
   useEffect(()=>{
@@ -8,8 +7,8 @@ export function useSectionLayout(root: RefObject<HTMLElement | null>) {
     const observer=new ResizeObserver(([entry])=>{
       const next=entry.contentRect.height;
       if(Math.abs(next-height)<1)return;
-      height=next;clearTimeout(refresh);
-      refresh=setTimeout(()=>ScrollTrigger.refresh(),180);
+      height=next;
+      requestScrollRefresh();
     });
     if(root.current)observer.observe(root.current);
     return()=>observer.disconnect();

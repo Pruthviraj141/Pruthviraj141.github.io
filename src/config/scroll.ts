@@ -3,9 +3,9 @@ import type Lenis from 'lenis';
 export const scrollPresets = {
   'very-slow': { speed: 0.5, smoothness: 0.07 },
   cinematic: { speed: 0.75, smoothness: 0.085 },
-  balanced: { speed: 1, smoothness: 0.12 },
-  fast: { speed: 1.25, smoothness: 0.16 },
-  'very-fast': { speed: 1.5, smoothness: 0.2 },
+  balanced: { speed: 1, smoothness: 0.19 },
+  fast: { speed: 1.25, smoothness: 0.22 },
+  'very-fast': { speed: 1.5, smoothness: 0.25 },
 } as const;
 
 type Preset = keyof typeof scrollPresets;
@@ -29,8 +29,14 @@ let settings = load();
 let activeLenis: Lenis | null = null;
 export function jumpToPosition(top: number) {
   if (!Number.isFinite(top)) return;
-  if (activeLenis) activeLenis.scrollTo(top, { immediate: true, force: true });
-  else window.scrollTo({top,behavior:'instant'});
+  activeLenis?.reset();
+  window.scrollTo({ top, behavior: 'instant' });
+  activeLenis?.reset();
+}
+export function stickyHeaderBottom() {
+  const header = document.querySelector<HTMLElement>('.site-header');
+  if (!header) return 0;
+  return header.offsetHeight + (Number.parseFloat(getComputedStyle(header).top) || 0);
 }
 const status = () => ({ ...settings, active: activeLenis !== null, touch: 'native', reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches });
 function apply(next: Settings) {

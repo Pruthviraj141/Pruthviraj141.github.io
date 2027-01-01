@@ -9,5 +9,3 @@ createRoot(document.getElementById('root')!).render(
     <PortfolioPage />
   </StrictMode>,
 );
-
-window.dispatchEvent(new CustomEvent('portfolio:loading', { detail: 'app' }));
