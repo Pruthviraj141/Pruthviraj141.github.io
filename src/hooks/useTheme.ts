@@ -4,7 +4,7 @@ import { jumpToPosition } from '../config/scroll';
 
 export type Theme = 'light' | 'dark';
 
-type ViewTransitionLike = { finished: Promise<void> };
+type ViewTransitionLike = { finished: Promise<void>; ready?: Promise<void> };
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => ViewTransitionLike;
 };
@@ -68,41 +68,35 @@ export function useTheme() {
     const rect = origin?.getBoundingClientRect();
     const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 32;
     const y = rect ? rect.top + rect.height / 2 : 32;
-    const scrollTop = window.scrollY;
-    const restoreScroll = () => {
-      jumpToPosition(scrollTop);
-    };
     root.style.setProperty('--ink-from', polygonAroundPoint(x, y, window.innerWidth, window.innerHeight));
     root.style.setProperty('--ink-to', viewportPolygon);
     root.style.setProperty('--ink-from-path', organicPathAroundPoint(x, y, window.innerWidth, window.innerHeight));
     root.style.setProperty('--ink-to-path', fullViewportPath(window.innerWidth, window.innerHeight));
     root.dataset.themeTransitioning = 'true';
 
-    const commit = () => flushSync(() => {
-      applyTheme(nextTheme);
-      setTheme(nextTheme);
-    });
+    const commit = () => {
+      const scrollTop = window.scrollY;
+      flushSync(() => {
+        applyTheme(nextTheme);
+        setTheme(nextTheme);
+      });
+      // Correct any movement from the theme change without replaying an earlier scroll position.
+      if (window.scrollY !== scrollTop) jumpToPosition(scrollTop);
+    };
+    const finish = () => {
+      root.dataset.themeTransitioning = 'false';
+      root.style.removeProperty('--ink-from');
+      root.style.removeProperty('--ink-to');
+      root.style.removeProperty('--ink-from-path');
+      root.style.removeProperty('--ink-to-path');
+    };
 
     const transition = !reducedMotion() ? (document as ViewTransitionDocument).startViewTransition : undefined;
     if (transition) {
       try {
         const viewTransition = transition.call(document, commit);
-        void viewTransition.finished.then(() => {
-          restoreScroll();
-          root.dataset.themeTransitioning = 'false';
-          root.style.removeProperty('--ink-from');
-          root.style.removeProperty('--ink-to');
-          root.style.removeProperty('--ink-from-path');
-          root.style.removeProperty('--ink-to-path');
-        }, () => {
-          restoreScroll();
-          root.dataset.themeTransitioning = 'false';
-          root.style.removeProperty('--ink-from');
-          root.style.removeProperty('--ink-to');
-          root.style.removeProperty('--ink-from-path');
-          root.style.removeProperty('--ink-to-path');
-        });
-        void (viewTransition as ViewTransitionLike & { ready?: Promise<void> }).ready?.then(restoreScroll, () => {});
+        void viewTransition.finished.then(finish, finish);
+        void viewTransition.ready?.catch(() => {});
         return;
       } catch {
         // A browser can expose the API but still reject an update. Use the safe fallback.
@@ -110,14 +104,7 @@ export function useTheme() {
     }
 
     commit();
-    restoreScroll();
-    window.setTimeout(() => {
-      root.dataset.themeTransitioning = 'false';
-      root.style.removeProperty('--ink-from');
-      root.style.removeProperty('--ink-to');
-      root.style.removeProperty('--ink-from-path');
-      root.style.removeProperty('--ink-to-path');
-    }, reducedMotion() ? 0 : 360);
+    window.setTimeout(finish, reducedMotion() ? 0 : 360);
   }, [theme]);
 
   return { theme, toggleTheme };
