@@ -88,6 +88,8 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false,
   // the earlier segment's time and weight during deterministic sampling.
   const unique=new T.AnimationClip(`${id}-${index}`,clip.duration,clip.tracks);
   const action=mixer.clipAction(unique);action.setLoop(T.LoopOnce,1);action.clampWhenFinished=true;action.play();
+  // Only the segments selected by evaluate() should contribute to the pose.
+  action.enabled=false;
   const s={id,length,label,trim,clip,action,start:cursor,end:cursor+length,rate:Math.min(1,(clip.duration-trim)/length),offset:new T.Vector3()};
   cursor+=length-OVERLAP;return s;
  });
@@ -195,7 +197,7 @@ export async function createCinematic(host,url,{onProgress=()=>{},capture=false,
   for(const e of impacts){const strength=pulse(time,e.time,e.level==='signature'?.27:.13);
    if(strength>impact){impact=strength;nearest=e;}if(e.level!=='light')energy=Math.max(energy,pulse(time,e.time,.45));}
   if(reduced){impact=0;energy=0;}
-  const trailStride=2;
+  const trailStride=compact.matches?2:1;
   if(energy>.015)for(let i=0;i<12;i+=trailStride){
    evaluate(Math.max(0,time-(11-i)*.028));
    for(let h=0;h<2;h++){(nearest?.bone===feet[1]?feet[1]:hands[h]).getWorldPosition(vector);for(let j=i;j<Math.min(i+trailStride,12);j++)trails[h].geometry.attributes.position.setXYZ(j,vector.x,vector.y,vector.z);}

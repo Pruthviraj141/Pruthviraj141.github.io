@@ -9,6 +9,8 @@ import fighterUrl from '../assets/fighter.glb?url';
 import { stickyHeaderBottom } from '../config/scroll';
 import { motion } from '../config/motion';
 const phrases=['Building AI tools.','Making useful apps.','Learning by building.','Trying ideas in code.'];
+// Viewport lengths from the original choreography, including its slow-motion impacts.
+const boxingScroll = { desktop: 7.6, mobile: 2.2 };
 export default function BoxingHero(){
  const host=useRef<HTMLDivElement>(null),label=useRef<HTMLSpanElement>(null),bar=useRef<HTMLSpanElement>(null);
  const sceneRef=useRef<BoxingScene|null>(null),soundRef=useRef<BoxingSound|null>(null);
@@ -70,26 +72,48 @@ export default function BoxingHero(){
    else update(p,'Scroll to explore');
   };
   media.add({
-   desktop:'(min-width: 900px) and (min-height: 700px)',
-   roomy:'(min-height: 560px)',
+   desktop:'(min-width: 681px)',
+   tall:'(min-height: 560px)',
    all:'all',
   },context=>{
-   const top=()=>Math.ceil(stickyHeaderBottom()+12);
-   const hasRoom=context.conditions?.roomy;
-   const pinHero=context.conditions?.desktop&&hero.offsetHeight+top()<=document.documentElement.clientHeight;
    const exhibit=element.parentElement??element;
-   const pinExhibit=hasRoom&&exhibit.offsetHeight+top()<=document.documentElement.clientHeight;
-   const target=pinHero?hero:exhibit;
-   const pinned=pinHero||pinExhibit;
-   const distance=()=>pinHero
-    ? gsap.utils.clamp(1650,3300,element.offsetHeight*4.8)
-    : gsap.utils.clamp(1080,1950,element.offsetHeight*4.5);
-   const trigger=ScrollTrigger.create({id:'boxing-performance',refreshPriority:20,trigger:target,pin:pinned,
-    start:()=>pinned?`clamp(top ${top()}px)`:'clamp(top 90%)',
-    end:()=>pinned?`+=${distance()}`:`bottom ${top()}px`,
-    onUpdate:self=>sync(self.progress),onRefresh:self=>{element.dataset.scrollStart=String(self.start);element.dataset.scrollEnd=String(self.end);sync(self.progress);}});
+   const desktop=Boolean(context.conditions?.desktop);
+   const pinned=Boolean(context.conditions?.tall);
+   const target=pinned&&desktop?hero:exhibit;
+   const header=document.querySelector<HTMLElement>('.site-header');
+   const pinTop=()=>{
+    const top=pinned&&desktop?(header?.offsetHeight??0):Math.ceil(stickyHeaderBottom()+12);
+    if(pinned)hero.style.setProperty('--boxing-pin-top',`${top}px`);
+    return top;
+   };
+   if(pinned){
+    hero.dataset.boxingPin=desktop?'hero':'exhibit';
+    pinTop();
+   }
+   const trigger=ScrollTrigger.create({
+    id:'boxing-performance',refreshPriority:20,trigger:target,pin:pinned,
+    // GSAP defaults to zero pin spacing inside the mobile flex hero.
+    pinSpacing:true,anticipatePin:pinned?1:0,
+    start:()=>pinned?`clamp(top ${pinTop()}px)`:'clamp(top 90%)',
+    // The pinned panel spans a stable large viewport, even when mobile browser chrome moves.
+    end:()=>pinned
+     ?`+=${Math.round((target.offsetHeight+pinTop())*(desktop?boxingScroll.desktop:boxingScroll.mobile))}`
+     :`bottom ${pinTop()}px`,
+    onUpdate:self=>sync(self.progress),
+    onRefresh:self=>{
+     element.dataset.scrollStart=String(self.start);
+     element.dataset.scrollEnd=String(self.end);
+     sync(self.progress);
+    },
+   });
    requestScrollRefresh();
-   return()=>{trigger.kill();delete element.dataset.scrollStart;delete element.dataset.scrollEnd;};
+   return()=>{
+    trigger.kill();
+    delete hero.dataset.boxingPin;
+    hero.style.removeProperty('--boxing-pin-top');
+    delete element.dataset.scrollStart;
+    delete element.dataset.scrollEnd;
+   };
   });
   const controller=new AbortController();
   const prepare=async()=>{
