@@ -34,7 +34,10 @@ class PortfolioBrowserTests(unittest.TestCase):
         cls.url = f"http://127.0.0.1:{cls.server.server_address[1]}/"
         cls.playwright = sync_playwright().start()
         executable = os.environ.get("CHROMIUM_PATH")
-        options = {"headless": True, "args": ["--no-sandbox"]}
+        options = {
+            "headless": True,
+            "args": ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        }
         if executable:
             options["executable_path"] = executable
         cls.browser = cls.playwright.chromium.launch(**options)
@@ -71,6 +74,106 @@ class PortfolioBrowserTests(unittest.TestCase):
         viewport = page.evaluate("innerWidth")
         self.assertLessEqual(width, viewport + 1, f"Horizontal document overflow: {width} > {viewport}")
 
+    def test_boxing_hero_holds_until_recovery_and_reverses(self):
+        for width, height in [(390, 844), (1366, 768)]:
+            with self.subTest(viewport=f"{width}x{height}"):
+                context, page, errors = self.open_page(width, height)
+                try:
+                    stage = page.locator(".boxing-stage")
+                    page.wait_for_selector(".boxing-stage[data-ready='true'] canvas")
+                    page.wait_for_function("document.fonts.status === 'loaded'")
+                    start, end = stage.evaluate("el => [+el.dataset.scrollStart, +el.dataset.scrollEnd]")
+                    original_distance = height * (2.2 if width < 681 else 7.6)
+                    self.assertAlmostEqual(end - start, original_distance, delta=height * .05)
+                    spacer = page.locator(".pin-spacer-boxing-performance")
+                    self.assertGreater(float(spacer.evaluate("el => parseFloat(getComputedStyle(el).paddingBottom)")), original_distance * .95)
+
+                    def seek(progress):
+                        y = round(start + (end - start) * progress)
+                        page.evaluate("y => window.scrollControl.scrollTo(y)", y)
+                        page.wait_for_function(
+                            """p => Math.abs(+document.querySelector('.boxing-stage').dataset.progress - p) < .004""",
+                            arg=progress,
+                        )
+                        return stage.evaluate("el => +el.dataset.motionTime")
+
+                    def assert_held():
+                        geometry = page.evaluate("""() => {
+                          const box = s => document.querySelector(s).getBoundingClientRect();
+                          return {
+                            stageTop: box('.boxing-stage').top, headerBottom: box('.site-header').bottom,
+                            actionsBottom: box('.boxing-actions').bottom, workTop: box('#work').top,
+                            height: innerHeight,
+                            pinned: getComputedStyle(document.querySelector('.pin-spacer-boxing-performance > :first-child')).position,
+                          };
+                        }""")
+                        self.assertEqual(geometry["pinned"], "fixed", geometry)
+                        self.assertGreaterEqual(geometry["stageTop"] + 1, geometry["headerBottom"], geometry)
+                        self.assertLessEqual(geometry["actionsBottom"], geometry["height"] + 1, geometry)
+                        self.assertGreaterEqual(geometry["workTop"] + 1, geometry["height"], geometry)
+                        self.assert_no_overflow(page)
+
+                    captions = page.locator(".boxing-caption span").last
+                    previous_time = 0
+                    for progress, caption in [
+                        (.02, "Guard"), (.13, "Cross"), (.31, "Combinations"), (.48, "Slip"),
+                        (.6, "Roundhouse"), (.85, "Focus"), (.985, "Recover"),
+                    ]:
+                        motion_time = seek(progress)
+                        self.assertGreater(motion_time, previous_time)
+                        previous_time = motion_time
+                        self.assertEqual(captions.text_content(), caption)
+                        assert_held()
+                        if caption == "Roundhouse":
+                            self.assertTrue(page.locator(".boxing-glass-layer svg").evaluate(
+                                "(svg) => Array.from(svg.children).some(g => g.style.display !== 'none' && g.firstElementChild.childElementCount)"
+                            ))
+                    finish_time = seek(1)
+                    self.assertGreater(finish_time, previous_time)
+                    self.assertEqual(captions.text_content(), "Recover")
+
+                    page.evaluate("y => window.scrollControl.scrollTo(y)", end + height * .72)
+                    page.wait_for_function("document.querySelector('#work').getBoundingClientRect().top < innerHeight - 100")
+                    reverse_time = seek(.55)
+                    self.assertLess(reverse_time, finish_time)
+                    self.assertEqual(captions.text_content(), "Front kick")
+                    assert_held()
+
+                    if width < 681:
+                        touch = context.new_cdp_session(page)
+                        canvas = stage.bounding_box()
+                        x, y = round(canvas["x"] + canvas["width"] / 2), round(canvas["y"] + canvas["height"] * .65)
+                        touch.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+                        for offset in (40, 100, 180):
+                            touch.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y - offset}]})
+                        touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                        touch.detach()
+                    else:
+                        page.mouse.move(width * .8, height * .55)
+                        page.mouse.wheel(0, 720)
+                    page.wait_for_function("Number(document.querySelector('.boxing-stage').dataset.progress) > .58")
+                    assert_held()
+                    page.screenshot(path=str(ARTIFACTS / f"{width}x{height}-boxing-held.png"))
+
+                    seek(.6)
+                    theme = page.locator("[data-theme-toggle]")
+                    pressed = theme.get_attribute("aria-pressed")
+                    theme.evaluate("button => button.focus({preventScroll: true})")
+                    page.keyboard.press("Enter")
+                    seek(.65)
+                    page.wait_for_function(
+                        """pressed => document.documentElement.dataset.themeTransitioning === 'false'
+                          && document.querySelector('[data-theme-toggle]').getAttribute('aria-pressed') !== pressed""",
+                        arg=pressed,
+                    )
+                    self.assertAlmostEqual(stage.evaluate("el => +el.dataset.progress"), .65, delta=.004)
+                    assert_held()
+                    page.get_by_role("link", name="Skip to projects").click()
+                    page.wait_for_function("location.hash === '#work' && document.querySelector('#work').getBoundingClientRect().top < 100")
+                    self.assertEqual(errors, [])
+                finally:
+                    context.close()
+
     def test_interactions_and_horizontal_story(self):
         for width, height in VIEWPORTS:
             with self.subTest(viewport=f"{width}x{height}"):
@@ -83,8 +186,11 @@ class PortfolioBrowserTests(unittest.TestCase):
                     theme = page.locator("[data-theme-toggle]")
                     pressed_before = theme.get_attribute("aria-pressed")
                     theme.click()
-                    page.wait_for_timeout(600)
-                    self.assertNotEqual(theme.get_attribute("aria-pressed"), pressed_before)
+                    page.wait_for_function(
+                        """pressed => document.documentElement.dataset.themeTransitioning === 'false'
+                          && document.querySelector('[data-theme-toggle]').getAttribute('aria-pressed') !== pressed""",
+                        arg=pressed_before,
+                    )
 
                     if width <= 390:
                         menu = page.locator(".menu-toggle")
@@ -117,8 +223,13 @@ class PortfolioBrowserTests(unittest.TestCase):
                     self.assertGreater(end, start, "Achievements did not initialize horizontal pinning")
                     seen = set()
                     for step in range(37):
-                        page.evaluate("y => window.scrollTo(0, y)", start + (end - start) * step / 36)
-                        page.wait_for_timeout(220 if step < 36 else 900)
+                        # Sample the last card while still pinned and use the current bounds after lazy layout refreshes.
+                        progress = min(step / 36, .985)
+                        recognition.evaluate(
+                            "(el, p) => window.scrollControl.scrollTo(+el.dataset.scrollStart + (+el.dataset.scrollEnd - +el.dataset.scrollStart) * p)",
+                            progress,
+                        )
+                        page.wait_for_timeout(220)
                         visible = page.evaluate("""() => {
                             const frame = document.querySelector('.achievement-viewport').getBoundingClientRect();
                             return [...document.querySelectorAll('.achievement-row')].flatMap((el, index) => {
@@ -131,14 +242,14 @@ class PortfolioBrowserTests(unittest.TestCase):
                     if width in (390, 1366):
                         page.screenshot(path=str(ARTIFACTS / f"{width}x{height}-achievements-final.png"))
                     self.assertEqual(seen, set(range(6)), f"Achievements never fully seen: {set(range(6)) - seen}")
-                    page.evaluate("y => window.scrollTo(0, y)", start)
+                    recognition.evaluate("el => window.scrollControl.scrollTo(+el.dataset.scrollStart)")
                     page.wait_for_timeout(700)
                     self.assertTrue(page.evaluate("""() => {
                         const frame = document.querySelector('.achievement-viewport').getBoundingClientRect();
                         const r = document.querySelector('.achievement-row').getBoundingClientRect();
                         return r.left >= frame.left - 2 && r.right <= frame.right + 2;
                     }"""), "First card did not return when scrolling backward")
-                    page.evaluate("y => window.scrollTo(0, y)", end + height)
+                    recognition.evaluate("el => window.scrollControl.scrollTo(+el.dataset.scrollEnd + innerHeight)")
                     page.wait_for_timeout(700)
                     self.assertLess(page.locator("#education").bounding_box()["y"], height)
                     self.assert_no_overflow(page)
@@ -151,6 +262,10 @@ class PortfolioBrowserTests(unittest.TestCase):
             with self.subTest(viewport=f"{width}x{height}", reduced_motion=reduced):
                 context, page, errors = self.open_page(width, height, reduced_motion=reduced)
                 try:
+                    self.assertEqual(page.locator(".pin-spacer-boxing-performance").count(), 0)
+                    if reduced:
+                        self.assertTrue(page.locator(".boxing-poster").is_visible())
+                        self.assertEqual(page.locator(".boxing-stage canvas").count(), 0)
                     recognition = page.locator("#recognition")
                     recognition.scroll_into_view_if_needed()
                     self.assertNotEqual(recognition.get_attribute("data-layout"), "horizontal")
@@ -166,6 +281,8 @@ class PortfolioBrowserTests(unittest.TestCase):
     def test_touch_arenas_preserve_vertical_scrolling(self):
         context, page, errors = self.open_page(390, 844, poster_only=True)
         try:
+            self.assertTrue(page.get_by_role("button", name="Enable full boxing animation").is_visible())
+            self.assertEqual(page.locator(".pin-spacer-boxing-performance").count(), 0)
             touch = context.new_cdp_session(page)
 
             def drag(card, dx, dy):
